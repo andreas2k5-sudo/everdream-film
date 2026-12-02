@@ -114,26 +114,23 @@ document.querySelectorAll("dialog").forEach((d) => {
 $("#video-dialog")?.addEventListener("close", () =>
   $("#video-frame").replaceChildren(),
 );
-$(".menu-toggle")?.addEventListener("click", () => {
-  const open = $("#main-nav").classList.toggle("open");
-  $(".menu-toggle").setAttribute("aria-expanded", String(open));
-  $(".menu-toggle").setAttribute(
-    "aria-label",
-    open ? "Close navigation" : "Open navigation",
-  );
+const exploreDialog = $("#explore-dialog");
+const exploreButton = $(".menu-toggle");
+function openExplore() {
+  if (!exploreDialog || exploreDialog.open) return;
+  exploreDialog.showModal();
+  exploreButton?.setAttribute("aria-expanded", "true");
+}
+exploreButton?.addEventListener("click", openExplore);
+document.querySelectorAll("[data-explore]").forEach(button => button.addEventListener("click", openExplore));
+exploreDialog?.addEventListener("close", () => {
+  exploreButton?.setAttribute("aria-expanded", "false");
 });
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    $("#main-nav")?.classList.remove("open");
-    $(".menu-toggle")?.setAttribute("aria-expanded", "false");
-  }
-});
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".site-header")) {
-    $("#main-nav")?.classList.remove("open");
-    $(".menu-toggle")?.setAttribute("aria-expanded", "false");
-  }
-});
+function updateHeader() {
+  $(".site-header")?.classList.toggle("is-scrolled", scrollY > 50);
+}
+addEventListener("scroll", updateHeader, { passive: true });
+updateHeader();
 document.querySelectorAll("[data-filter]").forEach(
   (b) =>
     (b.onclick = () => {
