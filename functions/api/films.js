@@ -1,6 +1,5 @@
 import { json, getOnly, fetchJSON, cached } from "../../server/http.js";
-import catalog from "../../data/films.json" with { type: "json" };
-import site from "../../data/site.json" with { type: "json" };
+import { catalog, site } from "../../server/site-data.js";
 export function classify(title) {
   if (/episode\s*\d|malfoy origins/i.test(title)) return "origins";
   if (/draconia|malfoid|female draco|draco was a girl/i.test(title))

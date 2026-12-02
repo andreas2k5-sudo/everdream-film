@@ -1,5 +1,5 @@
 import { json, getOnly, fetchJSON, cached } from "../../server/http.js";
-import site from "../../data/site.json" with { type: "json" };
+import { site } from "../../server/site-data.js";
 const pending = () => ({
   count: null,
   status: "not_connected",
