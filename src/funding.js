@@ -27,6 +27,9 @@ async function refresh() {
       );
       m.querySelector(".funding-complete").hidden = !n.complete;
       m.classList.toggle("is-funded", n.complete);
+      m.classList.remove("is-unavailable");
+      // Native progress exposes the exact value; only the decorative fill animates.
+      requestAnimationFrame(() => { m.querySelector('.funding-fill').style.width = `${n.bar}%`; });
       const link = m.querySelector(".funding-link");
       const safe =
         typeof data.supportUrl === "string" &&
@@ -40,6 +43,10 @@ async function refresh() {
         link.setAttribute("aria-disabled", "true");
         link.setAttribute("tabindex", "-1");
       }
+      m.querySelector(".funding-opening").hidden = safe;
+      document.querySelectorAll('.patron-availability').forEach(el => {
+        el.textContent = safe ? 'One-time support. Request your greeting in My chapter after supporting.' : 'This reward opens when Ko-fi support is connected.';
+      });
       m.querySelector(".funding-update").textContent =
         data.status === "connected"
           ? `Updated ${new Date(data.goal.updatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}${safe ? "" : " · Support opens soon"}`
@@ -51,6 +58,7 @@ async function refresh() {
         m.querySelector(".funding-raised").textContent = "—";
         m.querySelector(".funding-percent").textContent = "—";
         m.querySelector("progress").removeAttribute("value");
+        m.classList.add('is-unavailable');
       }
       m.querySelector(".funding-update").textContent =
         last?.status === "connected"

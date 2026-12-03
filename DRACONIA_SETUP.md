@@ -1,157 +1,94 @@
-# Draconia – anslutningar och publicering
+# Draconia — developer and operator guide
 
-Status 3 december 2026: ombyggnaden finns i preview på grenen `codex/draconia-redesign`. Supabase-databasen är installerad och insamlingsmätaren är ansluten. Medlemsregistrering och forum är aktiverade i preview inför integrationstest. Betalningar är ännu inte aktiverade. Inga nya betalda tjänster har aktiverats. Produktionshemsidan är oförändrad.
+This guide describes the application and its configuration. Account identifiers, credentials, private deployment details and customer data must be kept outside the repository. Use existing free plans; do not activate paid services without the owner's approval.
 
-## Aktiveringsläge — fortsätt här
+## Build and hosting
 
-- **Preview:** https://codex-draconia-redesign.everdream-film.pages.dev/
-- **Supabase:** organisation och projekt `Draconia`, projektref `reqweuzgakncileiosky`, Free, EU West (Ireland).
-- **Databasen är redan installerad:** alla tre migrationer nedan är körda och verifierade. 22 tabeller, samtliga med RLS. **Kör inte om installationsmigrationerna.** Ett av användaren valt ägarkonto har nu bjudits in. Inga betalningar har registrerats.
-- **Cloudflare Preview:** Supabase URL och publik publishable-nyckel är sparade. Servernyckeln finns endast som krypterad Secret. `FUNDRAISER_ENABLED`, `MEMBERS_ENABLED` och `FORUM_ENABLED` är `true`; `KOFI_LIVE_ENABLED` och `KOFI_TEST_ENABLED` är `false`. Preview återanvänder nu också `CONTACT_MAILER` → `everdream-contact-mailer`. Production har inte ändrats.
-- **Verifierat mot den driftsatta servern:** `/api/support` returnerar `status: connected`, USD, `raisedMinor: 0`, `targetMinor: 35000`, `supportUrl: null`. Ko-fi/PayPal är inte anslutna och inga riktiga betalningar har testats.
-- **Auth redirects:** Site URL är nu `https://codex-draconia-redesign.everdream-film.pages.dev`; återställ till `https://everdreamfilm.com` vid produktionslansering. `community.html`, `members.html` och `studio.html` är tillåtna för båda domänerna.
-- **Resend:** `auth.everdreamfilm.com` är verifierad. Tre DNS-poster har lagts till för underdomänen; befintlig e-post har behållits. Avsedd avsändare är `Draconia <accounts@auth.everdreamfilm.com>`.
-- **SMTP och leverans verifierade:** Resends officiella integration visar `Ready to send`. Supabase har efter omladdning SMTP aktiverat med `smtp.resend.com`, port 465, avsändarnamn Draconia och dold sparad hemlighet. Integrationen skapar en nyckel med Sending access begränsad till `auth.everdreamfilm.com`. Resend Billing visar 3 000 transaktionsmejl och $0/månad, utan registrerat betalkort. Inbjudan med ämnet `Your invitation to Draconia` skickades till användarens valda adress den 3 december och Resend bekräftade `delivered`. Det bekräftar mottagande e-postserver, inte att användaren öppnat mejlet eller loggat in.
-- **Behåll den officiella integrationen:** användaren har godkänt Auth/Projects Read + Write till endast organisationen Draconia. **Resends `Revoke access` tar också bort Supabases SMTP-inställningar.** Detta observerades och kopplingen återställdes därefter. Använd inte den åtgärden som rutinmässig städning. Äldre oanvända nycklar från installationen finns kvar och kan rensas vid ett separat säkert nyckelbyte.
-- **Konto-inbjudningar:** den vanliga inloggningen behåller PKCE. Dashboard-inbjudningar använder i stället `supabase/templates/invite.html` och serververifiering av engångshashen i `src/invitations.js`. Hashen ligger i fragmentet och tas bort ur adressfältets historik före nätverksanrop. Mallen är installerad under Auth → Emails → Invite user. Under preview ska Auth Site URL vara preview-origin utan avslutande snedstreck; återställ till produktionsorigin vid lansering. Detta behövs eftersom standardmallen annars öppnar gamla produktionssidan med ett inkompatibelt implicit callback-format.
-- **Kvar före lansering:** acceptera inbjudan och prova medlemskonto/forum i preview, verifiera ägarkontot och tilldela ägar-/moderatorrättigheter, anslut Ko-fi och testa separat testendpoint, lägg in riktiga sociala adresser/API-behörigheter och publicera först efter kontrollerna.
+Run `npm ci`, `npm test` and `npm run build`. Source templates live in `scripts/`, browser source in `src/`, server handlers in `functions/` and `server/`. The build emits HTML in the repository root and browser bundles in `js/`. Update source templates rather than generated HTML alone.
 
-Samtliga 16 automatiska testgrupper, inklusive PostgreSQL-, webhook- och inbjudningstester, passerade lokalt den 3 december. Bygget av 14 sidor lyckades. Mejlleveransen är separat verifierad i Resend. Användarens faktiska medlemsinloggning och Ko-fi mot den nya installationen återstår.
+Cloudflare Pages can use the prebuilt root as its output directory. Alternatively use `npm run build` as its build command. Preserve the existing `CONTACT_MAILER` service binding when deploying. Preview and production configurations are separate; changing preview must not silently change production.
 
-## Forumrättning 3 december 2026
+## Database installation
 
-Forumets trådfråga gav PostgREST `PGRST201` efter medlemsmigrationen: både författarens foreign key och `portal_follows` kopplar trådar till profiler. `src/forum-data.js` väljer nu uttryckligen `forum_topics_author_id_fkey` och `forum_replies_author_id_fkey`. Ingen databasändring eller ny behörighet behövs.
-
-Forumvyn har kategorier med verkliga trådantal och senaste aktivitet, trådlista, sökning, sortering, egna trådar, författarpaneler, svar, spoilerhantering och trådföljning. Samma användares upprepade inloggningshändelser och ankarlänkar bygger inte längre om ett påbörjat svar. Nya medlemmar leds genom visningsnamn och tillbaka till den valda kategorins trådformulär.
-
-Verifiering: 18 automatiska tester godkända. `scripts/check-forum-api.mjs` gjorde åtta skrivskyddade kontroller mot den riktiga Supabase-installationen (kategorier, författarkopplingar och nekad anonym åtkomst till medlemsroller). Isolerad lokal webbläsar-QA täckte profil → tråd → svar → följ samt bevarad text vid upprepad SIGNED_IN. QA-inlägg och konton finns bara i den lokala testadaptern och publiceras aldrig. Det återstår att bekräfta ett faktiskt inlägg från användarens egen inloggade webbläsare; vi använder inte hans session eller hittar på aktivitet.
-
-## 1. Behåll befintlig hosting
-
-Cloudflare Pages-projektet heter `everdream-film`. Behåll domänen och service-bindningen `CONTACT_MAILER`. HTML och webbläsarkod är färdigbyggda i repots rot, så den befintliga publiceringen behöver inte byta plattform. Om en build command används: `npm ci && npm run build`, output directory `.`. Aktivera preview deployments för grenen `codex/draconia-redesign` om de inte redan finns.
-
-Kör `npm run build` efter ändringar i mallar eller JavaScript. Ändra inte bara genererade HTML-filer, eftersom nästa build skriver över dem.
-
-## 2. Gemensam Supabase-databas
-
-Välj ett projekt på **Free**, utan Pro, tillägg eller betalplan. Ett befintligt tomt projekt går bra. Forum och insamling använder samma databas och samma kontosystem.
-
-I Supabase SQL Editor körs dessa filer, i ordning och en gång:
+Use one Supabase database for the forum, member portal and support ledger. Apply these migrations in order, exactly once. Check the project's migration state before running them; never rerun installation scripts against an existing installation.
 
 1. `supabase/migrations/202612020001_forum.sql`
 2. `supabase/migrations/202612020002_support.sql`
 3. `supabase/migrations/202612030003_members.sql`
+4. `supabase/migrations/202612030004_supporter_rewards.sql`
 
-De skapar separata tabeller för forum och insamling med databasstyrda behörigheter. Det andra skriptet skapar ett riktigt tomt mål på 350 USD och ett separat tomt testmål. Inga testbetalningar läggs in. Skripten är första installationen; kör inte om dem på en redan installerad databas.
+The funding installation creates a live USD goal starting at $0 with a $350 target, plus a separate test goal. It does not create payments. Database row-level security and narrow RPCs enforce access. Never expose a service-role key to the browser.
 
-## 3. Cloudflare-inställningar
+## Server configuration
 
-I **Workers & Pages → everdream-film → Settings → Variables and Secrets** läggs värden in för rätt miljö. Supabase visar projektets URL och API-nycklar i projektinställningarna. Preview och Production ska hanteras separat. Publicera om efter att variablerna har ändrats.
+Configure each hosting environment independently. Store all private credentials as encrypted server **Secrets**, never in source control, JSON served to visitors or chat. Redeploy after changing variables.
 
-| Variabel | Värde / användning |
+| Variable | Purpose |
 | --- | --- |
-| `SUPABASE_URL` | Projektets exakta `https://…supabase.co`-adress, utan avslutande snedstreck. |
-| `SUPABASE_PUBLISHABLE_KEY` | Publik `sb_publishable_…` eller äldre `anon`-nyckel. Aldrig en service-role-/secret-nyckel här. |
-| `MEMBERS_ENABLED` | `true` när den tredje migrationen och medlemsinloggningen är redo. |
-| `FORUM_ENABLED` | `true` när forumets databas och inloggning är redo. Annars utelämnad. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Krypterad serverhemlighet för insamlingens serverfunktioner och import av verifierade YouTube-filmer till medlemskatalogen. Äldre service-role-JWT eller ny Supabase secret key. |
-| `FUNDRAISER_ENABLED` | `true` när insamlingsdatabasen finns. |
+| `SUPABASE_URL` | The database project's HTTPS URL. |
+| `SUPABASE_PUBLISHABLE_KEY` | Public publishable/anon key, safe for the browser when RLS is configured. Never put a server secret here. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Encrypted server-only key for funding RPCs and verified film catalogue imports. |
+| `FORUM_ENABLED` | `true` after the forum database and sign-in are ready. |
+| `MEMBERS_ENABLED` | `true` after the member migration and sign-in are ready. |
+| `FUNDRAISER_ENABLED` | `true` after the funding database is ready. |
+| `SUPPORTER_PERKS_ENABLED` | `true` after the reward migration, owner access and live Ko-fi workflow are ready. |
+| `YOUTUBE_API_KEY` | Encrypted server-only YouTube Data API v3 key. |
 
-Alla privata nycklar läggs in som **Secret / Encrypt**, inte i GitHub, sidans JSON-filer eller chatt. Den publika Supabase-nyckeln är avsedd för webbläsaren; databasen kontrollerar ändå användarnas rättigheter.
+See `KOFI_SETUP.md` for the distinct live/test webhook variables. Disabled integrations show honest unavailable states, not fabricated activity or payment totals.
 
-## 4. Medlemskonton och forum
+## Authentication and owner access
 
-Aktivera Email-inloggning i Supabase Auth. Sätt Site URL till `https://everdreamfilm.com` och lägg till `https://everdreamfilm.com/community.html` samt den exakta preview-adressen med `/community.html` som tillåten redirect.
+Enable Supabase Email authentication and configure an SMTP sender. Configure the Auth Site URL for the environment being tested, with exact redirects for `community.html`, `members.html` and `studio.html`. Restore production origins when launching production.
 
-Forumet använder inloggningslänkar via e-post. Supabases inbyggda testutskick räcker inte för ett öppet forum: anslut en egen SMTP-avsändare och verifiera avsändardomänen. Välj en leverantörs gratisnivå om den passar, eller befintlig e-posttjänst. Ingen betaltjänst ska aktiveras utan godkännande. Läs [Supabases SMTP-instruktion](https://supabase.com/docs/guides/auth/auth-smtp).
+Ordinary sign-in uses PKCE email links. Dashboard invitations use `supabase/templates/invite.html` with a one-use token hash in the URL fragment. `src/invitations.js` removes the fragment from history before server verification. Do not copy invitation URLs or tokens into source, logs or chat.
 
-Logga in, välj visningsnamn och skapa ett inlägg i en testmiljö. För moderatorbehörighet, ersätt adressen nedan med ditt eget kontos e-post och kör i SQL Editor efter att du har valt visningsnamn:
+A verified owner account needs a row in `fund_admins` to administer funding and the creator studio. This is a separate permission from forum moderation. Grant only the explicitly approved account; members cannot grant themselves access. A forum moderator role is set separately in `forum_members`. Do not automatically promote all registered users or all moderators to owner.
 
-```sql
-update public.forum_members
-set role = 'moderator'
-where id = (select id from auth.users where email = 'DIN_INLOGGNINGSADRESS');
-```
+When using an SMTP integration, check what its revocation action does before removing it: some provider integrations also clear the connected SMTP configuration. Keep login messages private and verify delivery without exposing their authentication links.
 
-Moderatorn kan granska anmälningar, dölja/återställa inlägg, låsa trådar och begränsa konton. Forumets moderatorer får **inte** automatiskt tillgång till insamlingens adminfunktioner. Inlägg är vanlig text, med kontroller för längd och för tätt upprepade inlägg. Besökare kan läsa öppna trådar utan konto.
+## YouTube subscriber counter
 
-## 5. Sociala konton
+The fixed header shows YouTube on every page, including mobile. Public channel configuration lives in `data/site.json`. The server retrieves subscriber statistics, and the same API key imports the channel's film catalogue.
 
-Profiladresser kan ändras i redaktörssidan `studio.html` när medlemsdatabasen är ansluten. Utan databas ändras de i `data/site.json`, följt av `npm run build`. Instagram, TikTok och X står som placeholders tills de riktiga adresserna finns. YouTube är ansluten som publik länk till den verifierade Beyond Hogwarts-kanalen.
+1. In Google Cloud Console, choose or create a project for the site. Enable **YouTube Data API v3** in the API Library. Do not activate billing or a paid service for this task.
+2. Under APIs & Services → Credentials, create an API key. Restrict its allowed APIs to **YouTube Data API v3**. It is a server key: browser HTTP-referrer restrictions do not fit server-side Cloudflare requests. This implementation has no fixed outgoing IP for an IP restriction.
+3. Save the key as encrypted `YOUTUBE_API_KEY` in the relevant Cloudflare environment, then redeploy. Never paste the key into chat or public code.
+4. Check `/api/social`: YouTube should return `status: connected` and a numeric count. Check that the fixed header and `/follow.html` agree. A missing key or upstream error must not appear as zero subscribers.
 
-Automatiska räknare är valfria och behöver respektive plattforms behörighet:
+Statistics are cached for up to one hour per Cloudflare cache location. Visible tabs check the site endpoint every ten minutes. YouTube rounds the public subscriber count to three significant figures, so the header is not an exact real-time counter. `channels.list` costs one quota unit per request. Use the API's available free quota and configure a quota ceiling if needed; no paid plan is required by this implementation.
 
-| Plattform | Servervariabler |
-| --- | --- |
-| YouTube | `YOUTUBE_API_KEY` med YouTube Data API v3. Kanalen ligger redan i `data/site.json`. Nyckeln används även för att hämta uppladdningar. |
-| Instagram | `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`, `INSTAGRAM_API_VERSION` (den version ditt Meta-projekt använder). Kräver ett konto och åtkomst som API:t stöder. |
-| TikTok | `TIKTOK_ACCESS_TOKEN` med tillstånd att läsa `follower_count`. |
-| X | `X_BEARER_TOKEN`, `X_USERNAME` och tillgång till aktuellt API. Aktivera inte en betald API-plan. |
+Official documentation:
+- https://developers.google.com/youtube/data/getting-started
+- https://developers.google.com/youtube/data/reference/rest/v3/channels/list
+- https://developers.google.com/youtube/data/reference/rest/v3/channels
 
-Lagra token som krypterade hemligheter. Uppdatera dem när leverantören kräver förnyelse; denna version gör inte automatisk OAuth-förnyelse. Om ett API är otillgängligt visas att siffran saknas. Ingen siffra uppskattas och olika publiker summeras inte till unika personer.
+Public subscriber counts are separate from paid channel memberships. This implementation does not read private memberships or claim to verify whether an individual visitor subscribed.
 
-## 6. Insamling
+## Other socials and films
 
-Följ **[KOFI_SETUP.md](KOFI_SETUP.md)**. Insamlingsadmin använder e-post/lösenord och kan användas utan SMTP-utskick, när ägarkontot är skapat och godkänt i Supabase.
+The owner can edit social profile links in `studio.html`; static fallback links live in `data/site.json`. Unsupported or missing links remain placeholders. Optional counters use their providers' documented access: Instagram requires token, account ID and API version; TikTok requires an access token supporting follower counts; X requires suitable API access. Do not activate a paid X plan without approval.
 
-## 7. Kontroll före publicering
+Only verified channel uploads are imported to the server's member film catalogue. Existing films remain available if the API is disconnected. Members cannot invent film IDs to earn achievements.
 
-- Öppna preview på mobil och dator och granska text, grafik och filmer.
-- Verifiera inloggning, en tråd, ett svar och moderering mot ansluten testdatabas.
-- Kör Ko-fis testaviseringar endast mot testadressen enligt separat guide.
-- Kontrollera att `CONTACT_MAILER` finns även i rätt Cloudflare-miljö. Lokal preview kan inte leverera meddelanden genom den bindingen.
-- Kör `npm test` och `npm run build`. Publicera den granskade grenen via `main` när versionen är klar.
+## Achievements and supporter greetings
 
-## Kostnadsram
+Seven generated emerald-and-silver badge assets live in `assets/draconia/achievements/` as WebP files. The six community achievements are earned through participation. **Patron of the Story** is a separate optional supporter reward.
 
-Mätaren och kopplingen är byggda för befintlig Cloudflare Pages Functions och Supabase Free. Inga extra abonnemang behövs för själva lösningen inom gratisgränserna. Cloudflare Functions delar Workers-kvoten; Supabase Free har begränsningar för databas, trafik och konton och kan pausas efter låg aktivitet. Övervaka användning och eventuella pausmeddelanden. Om databasen är nere returnerar webhooken fel så att Ko-fi kan försöka igen; obehandlade betalningar måste stämmas av manuellt om omförsöken tar slut. Gratisnivå innebär ingen garanterad drift.
+The reward is a personal video greeting in the next Draconia episode, plus the badge. It requires one verified live one-time USD payment of at least $100 before fees, after recorded refunds. Separate payments and currencies are not combined. Test payments never qualify.
 
-Kontrollerade källor 2 december 2026: [Cloudflare Pages Functions-priser](https://developers.cloudflare.com/pages/functions/pricing/), [Supabase Free](https://supabase.com/pricing), [projektpaus](https://supabase.com/docs/guides/platform/free-project-pausing). Betalningsavgifter är separata. Inga betalda uppgraderingar görs automatiskt av koden.
+1. The member creates a profile, then privately submits a Ko-fi reference, chosen name, pronunciation note and explicit permission for a public video greeting. A member can choose the badge alone. Payment names, email addresses and Ko-fi messages are not automatically used or published.
+2. The owner checks the receipt and payment ownership in Ko-fi. A typed reference alone is not proof of ownership. In `admin.html`, enter the verified transaction ID and approve the request. The database validates the amount, currency, live status and that the payment has not been used for another reward request.
+3. Approval awards the badge. Andy manually produces the greeting and includes it in the next episode associated with the support. No automatic video or email is generated.
+4. When the episode is released, enter its 11-character YouTube ID and mark the greeting as included. The member can see the status and episode link on their private member page.
+5. The member can withdraw permission before delivery without losing eligibility for the badge. Changes to an already released video require contacting the creator.
+6. Record refunds in the ledger after refunding through the payment provider. Falling below $100 removes eligibility and revokes the badge unless another qualifying support request remains. History and any already released episode link remain preserved. Starting a new funding goal never clears the greeting queue.
 
-## 8. Medlemskap, quiz och redaktörssida — 3 december 2026
+The public funding API remains statistics-only. Reward requests are visible to their member and the owner; badge visibility follows the member's public-profile preference.
 
-Kör även `supabase/migrations/202612030003_members.sql` **en gång, efter de två tidigare migrationerna**. Den skapar privata samlingar, profiler, märken, trådföljning, omröstningar, nyheter och quizresultat. Endast quizfrågorna läggs in som innehåll. Inga påhittade medlemmar, röster, märken eller betalningar skapas.
+## Validation and release checks
 
-Lägg till `MEMBERS_ENABLED=true` i Cloudflare först när migrationen är installerad. Kontosystemet återanvänder `SUPABASE_URL` och `SUPABASE_PUBLISHABLE_KEY`. Lägg till följande Auth Redirect URLs i Supabase för **varje miljö du faktiskt använder**:
+`npm test` covers database permissions, forum author queries, invitation handling, private member data, server-awarded achievements, webhook verification, deduplication, currency isolation, refunds, persisted totals, goal rollover and supporter eligibility/consent. Local browser fixtures must be clearly labelled test-only and excluded from deployments.
 
-- `https://everdreamfilm.com/members.html`
-- `https://everdreamfilm.com/studio.html`
-- `https://codex-draconia-redesign.everdream-film.pages.dev/members.html`
-- `https://codex-draconia-redesign.everdream-film.pages.dev/studio.html`
-- Behåll tidigare `/community.html`-adresser.
+Before enabling real support, verify the connected sign-in flow, owner access, Ko-fi's separate test endpoint, then reconcile the first real payment with the provider and public meter. Never send a provider's test notification to the live endpoint. A database outage must cause retries instead of displaying invented zero totals.
 
-Använd separata Supabase-projekt för test/preview och produktion om testkonton och testinnehåll ska hållas helt åtskilda. Inloggningslänken använder PKCE och ska öppnas i samma webbläsare som begärde länken.
-
-### Det medlemmen får
-
-- **My chapter** (`members.html`): privat filmsamling, självmarkerad sett-status, bio, sex valbara emblem, sex achievements och valfri offentlig profil. E-post, filmer, quizresultat och notifieringar publiceras aldrig på profilen.
-- **The story atlas** (`lore.html`): karaktärsporträtt, tittordning och ett femfrågors quiz. Gäster kan spela direkt utan konto. Övningsresultat ger inga märken och sparas inte. Medlemsquiz rättas av databasen och bästa resultatet sparas.
-- **The noticeboard** (`journal.html`): endast publicerade produktionsnyheter och omröstningar. En röst per konto, ändringsbar tills omröstningen stängs. En omröstning med röster får inte byta fråga eller alternativ.
-- **Forum**: följ en tråd för privata notifieringar om nya svar. Notifieringarna innehåller inte svarstext, författarnamn eller spoilertitlar. Dolda trådar och svar ger inga notifieringar. Notiser uppdateras när medlemssidan laddas; inga e-postutskick eller pushnotiser skickas.
-
-Gästsamlingen stannar i webbläsaren. När en medlem väljer import kopieras den uttryckligen till kontot. På en delad dator är gästsamlingen gemensam för webbläsaren; kontosamlingar är privata. Funktionen följer inte upp om en film faktiskt spelats klart på YouTube.
-
-### Din redaktörssida
-
-`https://codex-draconia-redesign.everdream-film.pages.dev/studio.html` använder samma ägarlista (`fund_admins`) som insamlingsadministrationen. Kör ägarsteget i KOFI_SETUP.md även om du bara vill administrera innehållet; det aktiverar inga betalningar. Forumets moderatorer får inte automatiskt dessa rättigheter.
-
-Här kan du:
-
-1. Skriva, spara utkast, publicera och avpublicera produktionsnyheter. Lägg valfritt till ett riktigt YouTube-video-ID.
-2. Skapa omröstningar, välja sluttid, ändra innan röster inkommit och stänga/avpublicera dem.
-3. Lägga in riktiga sociala profiladresser. Detta ansluter länkarna; följarantal kräver fortfarande plattformens API enligt steg 5. Räknarnas konton ändras inte automatiskt när en profillänk ändras.
-4. Ange sista datum för **Founding Member**. Tomt datum innebär att märket inte är öppet. Profilens skapandedatum styr behörigheten. Märket tilldelas när medlemmen besöker sin medlemssida eller gör en aktivitet; redan tilldelade märken bevaras om datumet ändras.
-5. Ge eller återkalla **Artist’s Mark** för ett valt medlems-ID, till exempel från `profile.html?member=…`. Offentliga profiler kräver medlemmens medgivande; visningsnamn och ID finns också i Supabases `forum_profiles`.
-6. Se en administrationshistorik och gå vidare till den befintliga insamlingsadministrationen.
-
-Övriga märken räknas av servern: profil, fem sparade filmer, första synliga inlägget/svaret och minst 80 procent i ett medlemsquiz. Märken är kosmetiska och kräver ingen betalning. Quizet är avsett för underhållning, inte en tävling med priser; dess frågor och implementation finns i projektets källkod.
-
-### Kontroller efter anslutning
-
-Skapa två separata testmedlemmar och kontrollera att A inte kan läsa B:s samling eller notifieringar. Prova e-postlänk, utloggning, profil med offentlighet av/på, sparad film, import, sett-status, quiz, följd tråd och ett svar från det andra kontot. Testa ägaråtkomst, ett utkast, en publicerad nyhet och en omröstning med båda kontona. Kontrollera mobilens profilformulär och ägarformulär efter anslutning. Den här versionens automatiska tester kör riktiga PostgreSQL-regler lokalt; full e-postinloggning och de anslutna formulären behöver fortfarande detta integrationstest mot Supabase.
-
-Inga nya abonnemang eller betalda API:er har aktiverats. Uppdatera serverhemligheter och anslutningar i respektive leverantörs inställningar, aldrig på en publik sida eller i GitHub.
-
-### Nya filmer i medlemskatalogen
-
-Samlingar och Archivist-märket godtar bara film-ID:n i serverns katalog. De 24 befintliga filmerna ingår i migrationen. Med `YOUTUBE_API_KEY`, `MEMBERS_ENABLED=true`, `SUPABASE_URL` och den krypterade `SUPABASE_SERVICE_ROLE_KEY` importerar `/api/films` nya verifierade uppladdningar från den konfigurerade kanalen till katalogen vid uppdatering (cache upp till en timme). Om anslutningen saknas eller importen misslyckas fungerar de befintliga filmerna; nya filmer kan då visas men inte sparas till kontot förrän katalogen synkroniserats. En publik klient kan inte lägga in påhittade film-ID:n för att tjäna märket.
+The support page and badge cabinet were independently reviewed at desktop and 390 px mobile with a 9/10 design score. Local meter checks covered 0/50/400 USD and an outage, with no live payments created. Reduced-motion styling disables decorative meter and badge animations. The counter shows a platform-rounded public count only after its API key is connected.

@@ -123,3 +123,9 @@ Alla tester använder tydligt märkta testhändelser i en tillfällig lokal data
 Målet är **0 kr extra löpande drift** för själva mätaren inom Cloudflare Pages Functions och Supabase Free. Inga betaltjänster är aktiverade. Kvoter och eventuell inaktivitetspaus behöver följas; se huvudguiden. PayPal-/Ko-fi-avgifter är separata och beror på kontots inställningar.
 
 Kontrollerat 2 december 2026: [Ko-fi webhook](https://help.ko-fi.com/hc/en-us/articles/360004162298-Does-Ko-fi-have-an-API-or-webhook), [privat PayPal](https://help.ko-fi.com/hc/en-us/articles/29745501815709-Beginner-FAQs), [Ko-fi avgifter](https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee), [Supabase Free](https://supabase.com/pricing), [Cloudflare Functions-priser](https://developers.cloudflare.com/pages/functions/pricing/).
+
+## Personlig videohälsning för $100+
+
+Den nya valfria belöningen är en personlig videohälsning i nästa Draconia-avsnitt och märket **Patron of the Story**. Den gäller en enskild registrerad engångsbetalning i USD på minst $100, före avgifter och efter registrerade återbetalningar. Belopp i andra valutor och separata betalningar slås inte ihop för belöningen.
+
+Databasmigration004 är installerad. Aktivera `SUPPORTER_PERKS_ENABLED=true` först när din egen Ko-fi-URL, privat verifieringstoken och fungerande live-webhook är anslutna. Kö och godkännande finns i `/admin.html`, medan medlemmen skickar sitt privata önskemål i `/members.html#supporter-rewards`. Ägaren måste kontrollera betalningsägarskap i Ko-fi; inga märken delas ut automatiskt bara för att någon skriver en referens. Videohälsningen produceras och läggs in av Andy, och medlemmen samtycker själv till vilket namn som får visas. Se den fullständiga rutinen i DRACONIA_SETUP.md.

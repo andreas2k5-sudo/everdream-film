@@ -1,9 +1,12 @@
+import './rewards.js';
 import {account,ready,rpc,signIn,signOut,refreshAccount,browserFilms,savedFilms,setFilm} from './account.js';
 import {escapeHTML as e,filmCard} from './ui.js';
 const $=s=>document.querySelector(s);
 const date=v=>new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const msg=err=>err?.message&&err.message.length<200?err.message:'Something went wrong. Please try again.';
 import {sigil} from './emblems.js';
+import {achievementArt} from './achievement-art.js';
+import './rewards.js';
 const empty=(title,copy)=>`<div class="empty-state"><h3>${e(title)}</h3><p>${e(copy)}</p></div>`;
 let metadata={achievements:[]},catalog=[],generation=0,collection='saved',inboxBefore=null;
 async function submit(form,work){const b=form.querySelector('button[type=submit]'),s=form.querySelector('.form-status');b.disabled=true;s.textContent='Saving…';try{await work(new FormData(form));s.textContent='Saved.';}catch(err){s.textContent=msg(err);}finally{b.disabled=false;}}
@@ -34,8 +37,8 @@ async function loadMembers(){
  $('#member-identity').hidden=true;$('#member-profile-form').hidden=true;$('#portal-login').hidden=false;$('#public-profile-link').hidden=true;
  $('#inbox-list').innerHTML='<p>Sign in to see your notices.</p>';$('#mark-read').hidden=true;
  if(!account.user){$('#member-profile-form').reset();$('#member-profile-form').elements.badge.innerHTML='<option value="">No featured title</option>';$('#member-name').textContent='';$('#member-title').textContent='';$('#public-profile-link').removeAttribute('href');$('#badges-note').textContent='Sign in to earn and keep your achievements. Locked marks are a preview of what you can earn.';}
- document.querySelectorAll('[data-badge]').forEach(n=>{n.classList.remove('earned');n.querySelector('.badge-state').textContent='Not earned';n.querySelector('.badge-date').textContent='';});
- $('#badge-summary').textContent='Six ways to become part of the story. Earned through participation, never purchases.';
+ document.querySelectorAll('[data-badge]').forEach(n=>{n.classList.remove('earned');n.querySelector('.badge-state').textContent=n.dataset.badge==='patron'?'Supporter reward':'Not earned';n.querySelector('.badge-date').textContent='';});
+ $('#badge-summary').textContent='Six marks to discover. Earned by being part of the story.';
  if(!account.user||!account.flags.members||account.loading)return;
  const u=account.user.id;
  $('#profile-lock').textContent=account.profile?'':'Choose a display name to begin your chapter.';
@@ -52,8 +55,8 @@ async function loadMembers(){
  const earned=new Map((badges||[]).map(b=>[b.badge,b.earned_at]));
  form.elements.badge.innerHTML='<option value="">No featured title</option>'+metadata.achievements.filter(b=>earned.has(b.id)).map(b=>`<option value="${b.id}">${e(b.title)}</option>`).join('');form.elements.badge.value=p?.featured_badge||'';
  for(const [id,when] of earned){const n=$(`[data-badge="${id}"]`);if(n){n.classList.add('earned');n.querySelector('.badge-state').textContent='Earned';n.querySelector('.badge-date').textContent=date(when);}}
- $('#badge-summary').textContent=`${earned.size} of ${metadata.achievements.length} marks earned. Your chapter is taking shape.`;
- $('#badges-note').textContent='Achievements are awarded from your account activity. There is no purchase required.';
+ $('#badge-summary').textContent=`${[...earned.keys()].filter(id=>id!=="patron").length} of 6 community marks earned. Your chapter is taking shape.`;
+ $('#badges-note').textContent='These six achievements are earned through participation. Patron of the Story is a separate, optional supporter reward.';
  const link=$('#public-profile-link');link.hidden=!p?.public_profile;link.href=`profile.html?member=${u}`;
  if(account.profile){inboxBefore=new Date().toISOString();const notices=await rpc('portal_inbox');if(gen!==generation||account.user?.id!==u)return;
  $('#inbox-list').innerHTML=notices.length?notices.map(n=>`<a class="inbox-notice" href="${n.kind==='reply'?`community.html?thread=${n.id}`:`journal.html#note-${n.id}`}"><span>${n.kind==='reply'?'◇':'✧'}</span><div><strong>${e(n.title)}</strong><small>${date(n.created_at)}${n.kind==='reply'?` · ${n.count} ${n.count===1?'reply':'replies'}`:''}</small></div><b><svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></b></a>`).join(''):'<p>All caught up. Follow a conversation to hear when someone replies.</p>';$('#mark-read').hidden=!notices.length;}
@@ -65,7 +68,7 @@ async function loadPublicProfile(){
  const id=new URLSearchParams(location.search).get('member');
  if(!account.db||!account.flags.members||!id||!/^[a-f0-9-]{36}$/i.test(id)){$('#public-member').innerHTML=empty('This chapter is private.','The member may not have made a public profile available.');return;}
  try{const p=await rpc('portal_public_profile',{p_member:id});if(!p){$('#public-member').innerHTML=empty('This chapter is private.','The member may not have made a public profile available.');return;}
- $('#public-member').innerHTML=`<div class="public-profile-card">${sigil(p.avatar)}<p class="eyebrow">A MEMBER OF THE COMMON ROOM</p><h2>${e(p.name)}</h2><p class="public-title">${e(titleFor(p.featured_badge))}</p><p class="post-body">${e(p.bio||'Every story has another side.')}</p><small>Joined ${date(p.joined)}</small></div><div class="section-heading"><h2>Marks of belonging.</h2></div><div class="badge-grid">${p.badges.map(b=>{const m=metadata.achievements.find(x=>x.id===b.badge);return m?`<article class="badge-card earned">${sigil(m.icon)}<span class="badge-state">Earned</span><h3>${e(m.name)}</h3><p>${e(m.description)}</p><span class="badge-date">${date(b.earned_at)}</span></article>`:'';}).join('')}</div>`;
+ $('#public-member').innerHTML=`<div class="public-profile-card">${sigil(p.avatar)}<p class="eyebrow">A MEMBER OF THE COMMON ROOM</p><h2>${e(p.name)}</h2><p class="public-title">${e(titleFor(p.featured_badge))}</p><p class="post-body">${e(p.bio||'Every story has another side.')}</p><small>Joined ${date(p.joined)}</small></div><div class="section-heading"><h2>Marks of belonging.</h2></div><div class="badge-grid">${p.badges.map(b=>{const m=metadata.achievements.find(x=>x.id===b.badge);return m?`<article class="badge-card earned">${achievementArt(m.id)}<span class="badge-state">Earned</span><h3>${e(m.name)}</h3><p>${e(m.description)}</p><span class="badge-date">${date(b.earned_at)}</span></article>`:'';}).join('')}</div>`;
  }catch{$('#public-member').innerHTML=empty('This chapter could not be opened.','Please try again in a moment.');}
 }
 let quiz=null,answers=[],step=0;
@@ -97,7 +100,7 @@ $('#update-form')?.addEventListener('submit',async ev=>{ev.preventDefault();cons
 $('#poll-form')?.addEventListener('submit',async ev=>{ev.preventDefault();const form=ev.currentTarget;await submit(form,async f=>{const options=f.get('options').split('\n').map(s=>s.trim()).filter(Boolean);if(options.length<2||options.length>6)throw Error('Use two to six options.');const id=await rpc('portal_edit_poll',{p_id:form.elements.id.value||(form.elements.id.value=crypto.randomUUID()),p_question:f.get('question'),p_options:options,p_closes:new Date(f.get('closes')).toISOString(),p_publish:f.has('publish')});form.elements.id.value=id;await loadStudio();$('#edit-poll').value=id;});});
 $('#settings-form')?.addEventListener('submit',async ev=>{ev.preventDefault();await submit(ev.currentTarget,async f=>{const socials=Object.fromEntries(['youtube','instagram','tiktok','x'].map(id=>[id,f.get(id).trim()||null]));await rpc('portal_edit_settings',{p_until:f.get('founding')?new Date(f.get('founding')).toISOString():null,p_socials:socials});await loadStudio();});});
 $('#artist-form')?.addEventListener('submit',async ev=>{ev.preventDefault();await submit(ev.currentTarget,async f=>{await rpc('portal_feature_artist',{p_member:f.get('member'),p_award:f.get('award')==='true'});await loadStudio();});});
-try{const [m,c]=await Promise.all([fetch('data/portal.json'),fetch('data/films.json')]);if(!m.ok||!c.ok)throw Error();metadata=await m.json();catalog=(await c.json()).items;}catch{ /* The static page remains readable. */ }
+try{const [m,c]=await Promise.all([fetch('data/portal.json'),fetch('data/films.json')]);if(!m.ok||!c.ok)throw Error();metadata=await m.json();if(metadata.supporterAchievement)metadata.achievements.push(metadata.supporterAchievement);catalog=(await c.json()).items;}catch{ /* The static page remains readable. */ }
 await ready;
 const page=document.body.dataset.page;
 if(page==='members.html'){try{const r=await fetch('/api/films');if(r.ok){const fresh=await r.json();if(fresh.items?.length)catalog=fresh.items;}}catch{}await loadMembers();}

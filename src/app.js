@@ -152,26 +152,43 @@ if ($("#film-grid"))
       }
     })
     .catch(() => {});
-if ($(".social-grid"))
-  fetch("/api/social")
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (!data) return;
-      for (const [id, metric] of Object.entries(data.metrics || {})) {
-        const count = $(`[data-count="${id}"]`),
-          note = $(`[data-metric-note="${id}"]`);
-        if (!count) continue;
-        if (Number.isFinite(metric.count) && metric.count >= 0) {
-          count.textContent = new Intl.NumberFormat("en", {
-            notation: "compact",
-            maximumFractionDigits: 2,
-          }).format(metric.count);
-          note.textContent = `Updated ${new Date(metric.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}${metric.approximate ? " · rounded by platform" : ""}`;
-        } else if (metric.status === "error")
-          note.textContent = "Count temporarily unavailable";
+let socialBusy = false;
+async function refreshSocials() {
+  if (socialBusy || document.hidden) return;
+  socialBusy = true;
+  try {
+    const r = await fetch('/api/social', {signal:AbortSignal.timeout(10000)});
+    if (!r.ok) throw Error();
+    const data = await r.json();
+    for (const [id, metric] of Object.entries(data.metrics || {})) {
+      const count = $(`[data-count="${id}"]`), note = $(`[data-metric-note="${id}"]`);
+      const valid = Number.isSafeInteger(metric.count) && metric.count >= 0;
+      if (count && valid) {
+        count.textContent = new Intl.NumberFormat('en', {notation:'compact',maximumFractionDigits:2}).format(metric.count);
+        if(note) note.textContent = `Updated ${new Date(metric.updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${metric.approximate?' · rounded by platform':''}`;
+      } else if (note && metric.status === 'error') note.textContent = 'Count temporarily unavailable';
+      if(id === 'youtube') {
+        const top = $('[data-header-subs]'), sub = $('[data-header-subs-note]'), link = $('.header-social');
+        if (!top) continue;
+        if (valid) {
+          top.textContent = `${new Intl.NumberFormat('en-US').format(metric.count)} subscribers`;
+          sub.textContent = 'YouTube · rounded public count';
+          link.title = `YouTube subscriber count, rounded by YouTube. Cached for up to one hour. Last retrieved ${new Date(metric.updatedAt).toLocaleString('en-GB')}.`;
+        } else {
+          top.textContent = 'Follow the story';
+          sub.textContent = metric.status === 'error' ? 'YouTube · count unavailable' : 'YouTube · Beyond Hogwarts';
+          link.title = metric.status === 'error' ? 'The subscriber count is temporarily unavailable. Visit the channel.' : 'Follow Beyond Hogwarts on YouTube. The automatic counter is not connected yet.';
+        }
       }
-    })
-    .catch(() => {});
+    }
+  } catch {
+    const note = $('[data-header-subs-note]');
+    if (note) note.textContent = 'YouTube · count unavailable';
+  } finally { socialBusy = false; }
+}
+refreshSocials();
+setInterval(refreshSocials, 600000);
+document.addEventListener('visibilitychange', refreshSocials);
 $("#share-site")?.addEventListener("click", async () => {
   const data = {
     title: "Draconia — Beyond Hogwarts",
