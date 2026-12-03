@@ -47,7 +47,8 @@ export async function receiveWebhook({ request, env }, environment = "live") {
   )
     return json({ error: "Unauthorized" }, 401);
   if (
-    data.type !== "Donation" ||
+    // Ko-fi's dashboard calls this "Tip"; its legacy examples use "Donation".
+    !["Donation", "Tip"].includes(data.type) ||
     data.is_subscription_payment !== false ||
     data.is_first_subscription_payment === true
   )

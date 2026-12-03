@@ -159,6 +159,7 @@ test("webhook → durable ledger → public meter; auth, duplicates, currencies,
     assert.equal((await webhook(one)).status, 200);
     assert.equal((await publicGoal()).raisedMinor, 5000);
     assert.equal((await (await webhook(one)).json()).disposition, "duplicate");
+    assert.equal((await (await webhook({ ...one, type: "Tip" })).json()).disposition, "duplicate");
     assert.equal(
       (await (await webhook({ ...one, message_id: randomUUID() })).json())
         .disposition,
@@ -170,6 +171,9 @@ test("webhook → durable ledger → public meter; auth, duplicates, currencies,
     for (const input of [
       { is_subscription_payment: true },
       { type: "Shop Order" },
+      { type: "Commission" },
+      { type: "Subscription" },
+      { type: "Tip", is_subscription_payment: true },
       { is_first_subscription_payment: true },
     ]) {
       assert.match(
@@ -197,6 +201,7 @@ test("webhook → durable ledger → public meter; auth, duplicates, currencies,
       assert.equal((await webhook(event(input))).status, 400);
     const testPayment = event({
       verification_token: env.KOFI_TEST_VERIFICATION_TOKEN,
+      type: "Tip",
       amount: "999.00",
     });
     assert.equal((await webhook(testPayment, sandbox)).status, 200);

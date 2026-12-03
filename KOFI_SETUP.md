@@ -1,6 +1,6 @@
 # Aktivera Draconias avsnittsmål med Ko-fi
 
-Status 3 december 2026: implementationen är byggd och automatiskt testad. **Supabase är ansluten i preview** och den driftsatta `/api/support` returnerar det beständigt sparade målet **0 av 350 USD**. Ko-fi och PayPal är ännu inte anslutna; live- och testwebhooks är avstängda. Det finns ingen påhittad Ko-fi-länk och inga riktiga betalningar har behandlats. Produktionshemsidan är oförändrad. Se aktiveringsläget i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) innan du fortsätter.
+Status 3 december 2026: implementationen är byggd och automatiskt testad. **Supabase är ansluten i preview** och den driftsatta `/api/support` returnerar det beständigt sparade målet **0 av 350 USD**. Ko-fi-kontot är skapat som Beyond Hogwarts med den verifierade profiladressen https://ko-fi.com/beyondhogwarts. USD och engångsstöd som standard är valda. PayPal är ännu inte anslutet; live- och testwebhooks är fortfarande avstängda. Inga riktiga betalningar har behandlats. Produktionshemsidan är oförändrad. Se aktiveringsläget i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) innan du fortsätter.
 
 ## Vad som redan finns
 
@@ -8,7 +8,7 @@ Status 3 december 2026: implementationen är byggd och automatiskt testad. **Sup
 - Automatisk hämtning vid öppning, när fliken blir aktiv och varje minut medan den är synlig. Servercache är 15 sekunder. En redan öppen sida visar normalt ett nytt mottaget stöd inom cirka 75 sekunder.
 - `POST /api/kofi` för riktiga betalningar och separat `POST /api/kofi-test` för testaviseringar.
 - Kontroll av verifieringstoken på servern, transaktionssäker lagring, skydd mot dubbla betalnings- och meddelande-ID:n.
-- Bara engångsstöd av typen `Donation` räknas. Prenumerationer, medlemskap och köp räknas inte.
+- Bara engångsstöd av typen `Donation` eller `Tip` räknas (Ko-fis olika benämningar). Prenumerationer, medlemskap och köp räknas inte.
 - Bara USD räknas i USD-mätaren. Andra valutor sparas separat för granskning utan automatisk omräkning.
 - Privat adminsida `admin.html`: ändra titel/mål, starta nästa mål, se historik, registrera manuellt stöd och korrigera fulla eller partiella återbetalningar.
 - Vid 100 procent visas **“Fully funded — thank you!”**. Överstöd ligger kvar i samma mål tills du själv startar nästa. Inget överförs automatiskt.
@@ -26,9 +26,9 @@ Ko-fi skickar pengar direkt till ditt PayPal-konto. PayPals avgifter är separat
 
 ## 2. Skapa databas och ägarkonto
 
-Databasen i projektet Draconia är redan installerad med alla tre migrationer. **Kör inte om dem.** Steg 2–3 i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) beskriver installationen för ett nytt projekt. Ägarkontot och ägarbehörigheten nedan återstår i den aktuella installationen.
+Databasen i projektet Draconia är redan installerad med alla fyra migrationer. **Kör inte om dem.** Steg 2–3 i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) beskriver installationen för ett nytt projekt. Ett bekräftat ägarkonto finns redan. Ägarbehörigheten i `fund_admins` nedan återstår att aktivera efter ägarens godkännande.
 
-I Supabase **Authentication → Users → Add user** skapar du ditt eget konto med e-post och ett starkt lösenord. Bekräfta ditt eget konto i dashboarden om du skapar det där. Lösenordet ska bara anges i Supabases eller adminsidan egna inloggningsfält.
+Använd det befintliga bekräftade kontot; skapa inte ett dubblettkonto. För en helt ny installation skapar och bekräftar ägaren först sitt konto via den ordinarie inloggningsprocessen. Lösenord ska endast anges i tjänstens egna inloggningsfält.
 
 Kör sedan följande i Supabase SQL Editor, med **din faktiska inloggningsadress**:
 
