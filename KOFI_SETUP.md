@@ -1,8 +1,8 @@
 # Aktivera Draconias avsnittsmål med Ko-fi
 
-Status 3 december 2026: implementationen är byggd och automatiskt testad. **Supabase är ansluten i preview** och den driftsatta `/api/support` returnerar det beständigt sparade målet **0 av 350 USD**. Ko-fi-kontot är skapat som Beyond Hogwarts med den verifierade profiladressen https://ko-fi.com/beyondhogwarts. USD och engångsstöd som standard är valda. Ägarbehörighet är tilldelad det uttryckligen godkända, bekräftade kontot. Ko-fis verifieringstoken är sparad som krypterade serverhemligheter i Cloudflare Preview.
+Status 4 december 2026: implementationen är byggd och automatiskt testad. **Supabase är ansluten i preview** och den driftsatta `/api/support` returnerar det beständigt sparade målet **0 av 350 USD**. Ko-fi-kontot är skapat som Beyond Hogwarts med den verifierade profiladressen https://ko-fi.com/beyondhogwarts. PayPal visar Connected, Sverige är bekräftat och engångsstöd i USD är standard. Ko-fi Standard är avstängt: Ko-fis avgift på engångsstöd är 0 procent, medan PayPals avgifter och eventuell valutaväxling är separata. Ägarbehörighet är tilldelad det uttryckligen godkända, bekräftade kontot. Ko-fis verifieringstoken är sparad som krypterade serverhemligheter i Cloudflare Preview.
 
-**Ett verkligt leveranstest från Ko-fis testverktyg är genomfört:** två testaviseringar gav exakt en betalningspost på 3 USD i TEST-historiken. Den publika live-mätaren förblev 0 av 350 USD. Testläget är därefter avstängt. Ko-fis webhook-adress är förberedd som `https://codex-draconia-redesign.everdream-film.pages.dev/api/kofi`, men live-mottagning är fortfarande avstängd. PayPal måste anslutas och live-mottagningen aktiveras innan verkliga betalningar kan uppdatera mätaren. Ingen riktig betalning har gjorts. Produktionshemsidan på huvuddomänen är oförändrad; peka inte webhooken dit innan den nya backendversionen är driftsatt där.
+**Ett verkligt leveranstest från Ko-fis testverktyg är genomfört:** två testaviseringar gav exakt en betalningspost på 3 USD i TEST-historiken. Den publika live-mätaren förblev 0 av 350 USD. Testläget är därefter avstängt. Ko-fis webhook-adress är `https://codex-draconia-redesign.everdream-film.pages.dev/api/kofi`. `KOFI_LIVE_ENABLED=true` och `SUPPORTER_PERKS_ENABLED=true` aktiverar riktiga aviseringar och supporterbelöningen på den publika Draconia-previewen. Inställningarna gäller från nästa deployment. Ingen riktig betalning har utförts som test; den första verkliga betalningen återstår att stämma av. Produktionshemsidan på huvuddomänen är oförändrad; peka inte webhooken dit innan den nya backendversionen är driftsatt där.
 
 ## Vad som redan finns
 
@@ -15,16 +15,18 @@ Status 3 december 2026: implementationen är byggd och automatiskt testad. **Sup
 - Privat adminsida `admin.html`: ändra titel/mål, starta nästa mål, se historik, registrera manuellt stöd och korrigera fulla eller partiella återbetalningar.
 - Vid 100 procent visas **“Fully funded — thank you!”**. Överstöd ligger kvar i samma mål tills du själv startar nästa. Inget överförs automatiskt.
 
-## 1. Koppla ditt privata PayPal till Ko-fi
+## 1. Koppla PayPal till Ko-fi
 
 1. Skapa eller logga in på ditt konto på [Ko-fi](https://ko-fi.com/).
 2. Öppna [Settings → Payment](https://ko-fi.com/settings?tab=payment).
-3. Anslut ditt befintliga privata PayPal-konto och slutför PayPals egna steg. Ko-fi stöder både privata PayPal-konton och företagskonton. Denna webbplats behöver aldrig ditt PayPal-lösenord.
+3. Anslut ditt PayPal-konto och slutför PayPals egna steg. Ko-fi stöder både privata PayPal-konton och företagskonton; välj kontotyp efter verklig användning och PayPals villkor. Ägaren har själv skapat och anslutit sitt konto. Denna webbplats behöver aldrig ditt PayPal-lösenord.
 4. Välj **USD** som Ko-fi-valuta. Målet och mätaren är i USD.
 5. Välj gratisläget. Stäng av **Get all of Ko-fi / Standard / Contributor** om det är aktiverat och du vill ha 0 procent Ko-fi-avgift på engångsstöd. Ko-fis benämning kan skilja sig mellan vyer. Välj inte Gold eller något betalabonnemang.
 6. Aktivera engångsstöd. Kopiera din **verkliga publika Ko-fi-profiladress**. Den används som `KOFI_URL` nedan.
 
 Ko-fi skickar pengar direkt till ditt PayPal-konto. PayPals avgifter är separata. PayPal kan visa kontouppgifter för betalaren enligt sina egna inställningar; hemsidan publicerar inga givaruppgifter.
+
+Ko-fis gratisläge erbjuder fortfarande ett val för månatligt stöd. Den publika sidan har kontrollerats visuellt med **One time** valt och inställningen **Default to monthly tips** avstängd. Att dölja månadsvalet kräver Ko-fi Standard enligt den observerade kontovyn; det har inte aktiverats. Mätaren och $100-belöningen räknar enbart engångsstöd. Ko-fis avgift på månatligt stöd är fortfarande 5 procent.
 
 ## 2. Skapa databas och ägarkonto
 
@@ -59,7 +61,7 @@ Kontrollera att exakt ditt konto finns i `fund_admins`. En vanlig forummedlem el
 | `KOFI_LIVE_ENABLED` | `false` tills testerna är klara. |
 | `KOFI_VERIFICATION_TOKEN` | Samma verifieringstoken från Ko-fi, separat krypterad secret för den riktiga endpointen. |
 
-Ingen betalfunktion syns som aktiv innan en riktig profiladress och live-flaggan finns. Bygg/publicera om efter att variablerna sparats. Nuvarande preview har både `KOFI_LIVE_ENABLED=false` och `KOFI_TEST_ENABLED=false` efter avslutat leveranstest. Behåll live avstängt tills PayPal är anslutet och den avsedda publika miljön är klar. Använd helst en separat gratis testdatabas för fullständiga miljötester.
+Ingen betalfunktion syns som aktiv innan en riktig profiladress och live-flaggan finns. Bygg/publicera om efter att variablerna sparats. Nuvarande Draconia-preview har `KOFI_LIVE_ENABLED=true`, `SUPPORTER_PERKS_ENABLED=true` och `KOFI_TEST_ENABLED=false` efter avslutat leveranstest och verifierad PayPal-anslutning. Den miljön behandlar därför riktiga betalningar, trots Cloudflares benämning Preview. Håll framtida testning i separat testmiljö och använd aldrig Ko-fis testknapp mot live-adressen.
 
 ## 4. Testa utan att ändra riktiga belopp
 
@@ -120,7 +122,7 @@ De automatiserade testerna nedan använder tydligt märkta testhändelser i en t
 
 Utöver de automatiserade testerna har Ko-fis eget testverktyg levererat till Cloudflare och Supabase: två aviseringar med samma transaktionsreferens gav en beständigt sparad TEST-post på 3 USD. Databasfråga och publik supportsida bekräftade att live-totalen var oförändrad på 0 USD. Ägarrollen har verifierats i databasen.
 
-Återstående kontroller: ägarens inloggade administrationsvy, anslutning av PayPal, aktivering av live-mottagning och avstämning av den första riktiga betalningen mot Ko-fi/PayPal och den publika mätaren. Kontots eventuella Ko-fi-serviceavgift behöver också bekräftas i betalningsinställningarna. Inget betalabonnemang har aktiverats.
+Återstående kontroller: ägarens inloggade administrationsvy och avstämning av den första riktiga betalningen mot Ko-fi/PayPal och den publika mätaren. PayPal-anslutning och Ko-fis 0 procent för engångsstöd har verifierats i kontots inställningar. PayPals eventuella bank- eller kortverifiering hanteras av ägaren; en ansluten Ko-fi-betalmetod bevisar inte att varje framtida betalning eller banköverföring lyckas. Inget betalabonnemang har aktiverats.
 
 ## Kostnad och källor
 
@@ -132,4 +134,4 @@ Kontrollerat 2 december 2026: [Ko-fi webhook](https://help.ko-fi.com/hc/en-us/ar
 
 Den nya valfria belöningen är en personlig videohälsning i nästa Draconia-avsnitt och märket **Patron of the Story**. Den gäller en enskild registrerad engångsbetalning i USD på minst $100, före avgifter och efter registrerade återbetalningar. Belopp i andra valutor och separata betalningar slås inte ihop för belöningen.
 
-Databasmigration004 är installerad. Aktivera `SUPPORTER_PERKS_ENABLED=true` först när din egen Ko-fi-URL, privat verifieringstoken och fungerande live-webhook är anslutna. Kö och godkännande finns i `/admin.html`, medan medlemmen skickar sitt privata önskemål i `/members.html#supporter-rewards`. Ägaren måste kontrollera betalningsägarskap i Ko-fi; inga märken delas ut automatiskt bara för att någon skriver en referens. Videohälsningen produceras och läggs in av Andy, och medlemmen samtycker själv till vilket namn som får visas. Se den fullständiga rutinen i DRACONIA_SETUP.md.
+Databasmigration004 är installerad och `SUPPORTER_PERKS_ENABLED=true` är satt i samma miljö som live-kopplingen. Kö och godkännande finns i `/admin.html`, medan medlemmen skickar sitt privata önskemål i `/members.html#supporter-rewards`. Ägaren måste kontrollera betalningsägarskap i Ko-fi; inga märken delas ut automatiskt bara för att någon skriver en referens. Videohälsningen produceras och läggs in av Andy, och medlemmen samtycker själv till vilket namn som får visas. Se den fullständiga rutinen i DRACONIA_SETUP.md.
