@@ -92,3 +92,20 @@ The public funding API remains statistics-only. Reward requests are visible to t
 Before enabling real support, verify the connected sign-in flow, owner access, Ko-fi's separate test endpoint, then reconcile the first real payment with the provider and public meter. Never send a provider's test notification to the live endpoint. A database outage must cause retries instead of displaying invented zero totals.
 
 The support page and badge cabinet were independently reviewed at desktop and 390 px mobile with a 9/10 design score. Local meter checks covered 0/50/400 USD and an outage, with no live payments created. Reduced-motion styling disables decorative meter and badge animations. The counter shows a platform-rounded public count only after its API key is connected.
+
+## Follow-page connections (free-only deployment)
+
+The follow page uses unmodified Font Awesome brand glyphs (see `BRAND_ASSETS.md`), exact displayed counts, a YouTube milestone derived from its real count, and responsive channel cards. Missing or failed sources display a dash, never invented zero followers. The browser clears previous values on a failed refresh. The preview's share action shares its current origin.
+
+- **Instagram:** use an Instagram professional (Creator or Business) account with Instagram Login. Configure encrypted `INSTAGRAM_ACCESS_TOKEN`, plus `INSTAGRAM_USER_ID` and the supported `INSTAGRAM_API_VERSION`. Request only the basic permission needed for the profile count, and set the matching public profile link. The existing adapter reads `followers_count`. Token renewal and any required Meta app review still need the account owner; a profile link alone does not grant API access.
+- **TikTok:** authorize an approved developer application for `user.info.stats` (and the required basic identity scope). Store `TIKTOK_ACCESS_TOKEN` encrypted and set the matching public profile URL. The adapter reads the documented `/v2/user/info/` response. Access-token expiry/refresh must be handled during account setup; this is not presented as an indefinite working integration before authorization.
+- **X:** API reads are paid under the current provider pricing. `X_PAID_API_ENABLED` defaults off; even a stored bearer token cannot trigger paid reads without this explicit gate. Keep it off for this deployment. A free profile link and dated manual count are supported instead.
+
+For an optional manual count, the owner can set `SOCIAL_SNAPSHOTS_JSON` as a Cloudflare environment variable (Text is sufficient: the content is public statistics) and redeploy. It is an object keyed by `instagram`, `tiktok`, or `x`; each entry requires `count` (a nonnegative integer), `checkedAt` (an ISO timestamp when the owner actually checked), and `profileUrl` (the actual matching HTTPS profile). Optionally set `approximate: true` when only a rounded count was available. Start with `{}` until real counts are verified. No sample numbers are deployed. Snapshots are labelled with their date and expire after 30 days; future dates and invalid values are rejected. Automatic results take priority; a valid snapshot may remain during a provider outage. YouTube always uses its API rather than a manual snapshot.
+
+Official references checked during implementation:
+- https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login
+- https://developers.tiktok.com/docs/en/tiktok-api-v2-get-user-info
+- https://docs.x.com/x-api/getting-started/pricing
+
+The follow page additionally offers TikTok's official Creator Profile Embed. This shows follower/like statistics inside TikTok's own widget without a developer API token; it does not populate the custom server counter. Visitors first open a modal and explicitly load the third-party profile. The official embed runs in a sandboxed frame without same-origin access to the member session. Closing the modal removes the frame. A direct profile link stays available if the provider refuses an embed, the account is ineligible, or a browser blocks it. Documentation: https://developers.tiktok.com/docs/en/embed-creator-profiles

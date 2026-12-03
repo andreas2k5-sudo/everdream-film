@@ -1,12 +1,14 @@
 import { json, getOnly, fetchJSON, cached } from "../../server/http.js";
 import { site } from "../../server/site-data.js";
+import {readSnapshots} from '../../server/social-snapshots.js';
+import {socialProfile} from '../../src/social-model.js';
 const pending = () => ({
   count: null,
   status: "not_connected",
   updatedAt: null,
 });
 export function numberOrNull(v) {
-  if (v === null || v === undefined || v === "") return null;
+  if (typeof v !== 'number' && (typeof v !== 'string' || !/^\d+$/.test(v))) return null;
   const n = Number(v);
   return Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
@@ -17,6 +19,12 @@ export async function collectMetrics(env) {
     tiktok: pending(),
     x: pending(),
   };
+  const profiles=Object.fromEntries(Object.keys(metrics).map(id=>[id,socialProfile(id,site.socials[id])]));
+  const snapshots=readSnapshots(env.SOCIAL_SNAPSHOTS_JSON);
+  for(const [id,snapshot] of Object.entries(snapshots)){
+    if(profiles[id]&&profiles[id]!==snapshot.profile)continue;
+    profiles[id]=snapshot.profile;metrics[id]=snapshot.metric;
+  }
   const tasks = [];
   const add = (id, work, approximate = false) =>
     tasks.push(
@@ -31,7 +39,7 @@ export async function collectMetrics(env) {
             approximate,
           };
         } catch {
-          metrics[id] = { count: null, status: "error", updatedAt: null };
+          if(metrics[id].status!=='snapshot')metrics[id] = { count: null, status: "error", updatedAt: null };
         }
       })(),
     );
@@ -73,7 +81,8 @@ export async function collectMetrics(env) {
       if (d.error?.code && d.error.code !== "ok") throw Error();
       return d.data?.user?.follower_count;
     });
-  if (env.X_BEARER_TOKEN && /^[a-zA-Z0-9_]{1,15}$/.test(env.X_USERNAME || ""))
+  // X reads are paid. Keep them explicitly disabled under the free-only policy.
+  if (env.X_PAID_API_ENABLED === 'true' && env.X_BEARER_TOKEN && /^[a-zA-Z0-9_]{1,15}$/.test(env.X_USERNAME || ""))
     add("x", async () => {
       const d = await fetchJSON(
         `https://api.x.com/2/users/by/username/${env.X_USERNAME}?user.fields=public_metrics`,
@@ -82,12 +91,12 @@ export async function collectMetrics(env) {
       return d.data?.public_metrics?.followers_count;
     });
   await Promise.all(tasks);
-  return { metrics };
+  return { metrics, profiles };
 }
 export async function onRequest(context) {
   const wrong = getOnly(context.request);
   if (wrong) return wrong;
-  return cached(context, "social-v1", async () => {
+  return cached(context, "social-v2", async () => {
     const data = await collectMetrics(context.env);
     const error = Object.values(data.metrics).some((m) => m.status === "error");
     return json(

@@ -1,3 +1,4 @@
+import {startSocials,updateSocialLink} from './socials.js';
 import {account,ready,savedFilms,setFilm,rpc} from './account.js';
 import { escapeHTML as e, filmCard, safeURL } from "./ui.js";
 const $ = (s) => document.querySelector(s);
@@ -152,48 +153,12 @@ if ($("#film-grid"))
       }
     })
     .catch(() => {});
-let socialBusy = false;
-async function refreshSocials() {
-  if (socialBusy || document.hidden) return;
-  socialBusy = true;
-  try {
-    const r = await fetch('/api/social', {signal:AbortSignal.timeout(10000)});
-    if (!r.ok) throw Error();
-    const data = await r.json();
-    for (const [id, metric] of Object.entries(data.metrics || {})) {
-      const count = $(`[data-count="${id}"]`), note = $(`[data-metric-note="${id}"]`);
-      const valid = Number.isSafeInteger(metric.count) && metric.count >= 0;
-      if (count && valid) {
-        count.textContent = new Intl.NumberFormat('en', {notation:'compact',maximumFractionDigits:2}).format(metric.count);
-        if(note) note.textContent = `Updated ${new Date(metric.updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${metric.approximate?' · rounded by platform':''}`;
-      } else if (note && metric.status === 'error') note.textContent = 'Count temporarily unavailable';
-      if(id === 'youtube') {
-        const top = $('[data-header-subs]'), sub = $('[data-header-subs-note]'), link = $('.header-social');
-        if (!top) continue;
-        if (valid) {
-          top.textContent = `${new Intl.NumberFormat('en-US').format(metric.count)} subscribers`;
-          sub.textContent = 'YouTube · rounded public count';
-          link.title = `YouTube subscriber count, rounded by YouTube. Cached for up to one hour. Last retrieved ${new Date(metric.updatedAt).toLocaleString('en-GB')}.`;
-        } else {
-          top.textContent = 'Follow the story';
-          sub.textContent = metric.status === 'error' ? 'YouTube · count unavailable' : 'YouTube · Beyond Hogwarts';
-          link.title = metric.status === 'error' ? 'The subscriber count is temporarily unavailable. Visit the channel.' : 'Follow Beyond Hogwarts on YouTube. The automatic counter is not connected yet.';
-        }
-      }
-    }
-  } catch {
-    const note = $('[data-header-subs-note]');
-    if (note) note.textContent = 'YouTube · count unavailable';
-  } finally { socialBusy = false; }
-}
-refreshSocials();
-setInterval(refreshSocials, 600000);
-document.addEventListener('visibilitychange', refreshSocials);
+startSocials();
 $("#share-site")?.addEventListener("click", async () => {
   const data = {
     title: "Draconia — Beyond Hogwarts",
     text: "Every story has another side.",
-    url: "https://everdreamfilm.com/",
+    url: `${location.origin}/`,
   };
   try {
     if (navigator.share) await navigator.share(data);
@@ -203,7 +168,7 @@ $("#share-site")?.addEventListener("click", async () => {
     }
   } catch (err) {
     if (err.name !== "AbortError")
-      toast("Share this address: everdreamfilm.com");
+      toast(`Share this address: ${location.origin}/`);
   }
 });
 $("#contact-form")?.addEventListener("submit", async (event) => {
@@ -262,9 +227,5 @@ document.addEventListener('draconia-account',()=>{syncSaved();if(activeFilter===
 await ready;
 syncSaved();
 if(document.querySelector('.social-grid')&&account.db&&account.flags.members){
- try{const content=await rpc('portal_public');for(const [id,url] of Object.entries(content?.socials||{})){
- const card=document.querySelector(`[data-platform="${id}"]`);if(!card||!safeURL(url))continue;
- const old=card.querySelector('a,.unavailable-link');const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=`Follow on ${id==='x'?'X':id==='youtube'?'YouTube':id==='tiktok'?'TikTok':'Instagram'}`;old?.replaceWith(link);
- const note=card.querySelector('.metric-note');if(note?.textContent==='Profile coming soon')note.textContent='Count not connected yet';
- }}catch{ /* Existing verified links remain usable. */ }
+ try{const content=await rpc('portal_public');for(const [id,url] of Object.entries(content?.socials||{}))updateSocialLink(id,url);}catch{ /* Verified fallback links remain usable. */ }
 }
