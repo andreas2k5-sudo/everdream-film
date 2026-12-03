@@ -18,7 +18,7 @@ const links = [
   ['index.html', 'Discover', 'The beginning', 'discover'],
   ['films.html', 'The films', 'Choose a chapter', 'films'],
   ['story.html', 'Her story', 'Behind the name', 'story'],
-  ['community.html', 'Common room', 'Find your people', 'community'],
+  ['community.html', 'Forum', 'The common room', 'community'],
   ['lore.html', 'The story atlas', 'Between the lines', 'story'],
   ['follow.html', 'Follow the journey', 'Beyond the screen', 'follow'],
   ['support.html', 'Support', 'Make the next chapter', 'support'],

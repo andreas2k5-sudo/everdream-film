@@ -18,6 +18,14 @@ Status 3 december 2026: ombyggnaden finns i preview på grenen `codex/draconia-r
 
 Samtliga 16 automatiska testgrupper, inklusive PostgreSQL-, webhook- och inbjudningstester, passerade lokalt den 3 december. Bygget av 14 sidor lyckades. Mejlleveransen är separat verifierad i Resend. Användarens faktiska medlemsinloggning och Ko-fi mot den nya installationen återstår.
 
+## Forumrättning 3 december 2026
+
+Forumets trådfråga gav PostgREST `PGRST201` efter medlemsmigrationen: både författarens foreign key och `portal_follows` kopplar trådar till profiler. `src/forum-data.js` väljer nu uttryckligen `forum_topics_author_id_fkey` och `forum_replies_author_id_fkey`. Ingen databasändring eller ny behörighet behövs.
+
+Forumvyn har kategorier med verkliga trådantal och senaste aktivitet, trådlista, sökning, sortering, egna trådar, författarpaneler, svar, spoilerhantering och trådföljning. Samma användares upprepade inloggningshändelser och ankarlänkar bygger inte längre om ett påbörjat svar. Nya medlemmar leds genom visningsnamn och tillbaka till den valda kategorins trådformulär.
+
+Verifiering: 18 automatiska tester godkända. `scripts/check-forum-api.mjs` gjorde åtta skrivskyddade kontroller mot den riktiga Supabase-installationen (kategorier, författarkopplingar och nekad anonym åtkomst till medlemsroller). Isolerad lokal webbläsar-QA täckte profil → tråd → svar → följ samt bevarad text vid upprepad SIGNED_IN. QA-inlägg och konton finns bara i den lokala testadaptern och publiceras aldrig. Det återstår att bekräfta ett faktiskt inlägg från användarens egen inloggade webbläsare; vi använder inte hans session eller hittar på aktivitet.
+
 ## 1. Behåll befintlig hosting
 
 Cloudflare Pages-projektet heter `everdream-film`. Behåll domänen och service-bindningen `CONTACT_MAILER`. HTML och webbläsarkod är färdigbyggda i repots rot, så den befintliga publiceringen behöver inte byta plattform. Om en build command används: `npm ci && npm run build`, output directory `.`. Aktivera preview deployments för grenen `codex/draconia-redesign` om de inte redan finns.
