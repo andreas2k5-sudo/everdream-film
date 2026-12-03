@@ -18,7 +18,7 @@ test('official TikTok embed runs in a separately sandboxed document, outside the
  const parent=await readFile(new URL('../_headers',import.meta.url),'utf8');
  assert.match(parent,/script-src 'self';/);assert.match(parent,/frame-src 'self' https:\/\/www.youtube-nocookie.com;/);
  const client=await readFile(new URL('../src/socials.js',import.meta.url),'utf8');
- assert.match(client,/frame.src='\/api\/tiktok-profile'/);assert(!client.includes('srcdoc'));
+ assert.match(client,/frame.src='\/api\/tiktok-profile\?v=2'/);assert(!client.includes('srcdoc'));
  assert.equal((await tiktokProfile({request:new Request('https://example.test/api/tiktok-profile',{method:'POST'})})).status,405);
 });
 

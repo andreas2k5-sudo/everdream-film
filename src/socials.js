@@ -54,7 +54,7 @@ function prepareTikTok(){
    const frame=document.createElement('iframe');frame.title='Official Beyond Hogwarts TikTok profile and statistics';frame.className='tiktok-profile-frame';
    frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');frame.referrerPolicy='strict-origin-when-cross-origin';
    // Serve the official widget in its own restricted, opaque-origin document.
-   frame.src='/api/tiktok-profile';
+   frame.src='/api/tiktok-profile?v=2';
    button.replaceWith(frame);
   };
  });

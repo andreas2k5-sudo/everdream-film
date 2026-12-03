@@ -16,6 +16,6 @@ export async function onRequest({request}) {
   'x-content-type-options':'nosniff',
   'referrer-policy':'strict-origin-when-cross-origin',
   'permissions-policy':'camera=(), microphone=(), geolocation=()',
-  'content-security-policy':"default-src 'none'; script-src https://www.tiktok.com/embed.js; style-src 'unsafe-inline'; frame-src https://www.tiktok.com; connect-src https://www.tiktok.com; img-src data: https://www.tiktok.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox",
+  'content-security-policy':"default-src 'none'; script-src https://www.tiktok.com/embed.js https://sf16-website-login.neutral.ttwstatic.com/obj/tiktok_web_login_static/tiktok/falcon/embed/; style-src 'unsafe-inline'; frame-src https://www.tiktok.com; connect-src https://www.tiktok.com; img-src data: https://www.tiktok.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox",
  }});
 }
