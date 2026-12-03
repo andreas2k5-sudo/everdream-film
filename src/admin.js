@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import {account,ready} from "./account.js";
 import { escapeHTML as e } from "./ui.js";
 import { money, signedCents } from "./funding-model.js";
 const $ = (s) => document.querySelector(s),
@@ -329,17 +329,14 @@ $("#admin-signout").onclick = () =>
     await session();
   });
 try {
-  const r = await fetch("/api/admin-config");
-  if (!r.ok) throw Error();
-  const config = await r.json();
+  await ready;
+  const config = {enabled:account.flags.funding};
   if (!config.enabled) {
     notice(
       "The creator’s desk is ready to connect. Set up the database and owner account before managing live goals.",
     );
   } else {
-    db = createClient(config.url, config.publishableKey, {
-      auth: { flowType: "pkce" },
-    });
+    db = account.db;
     await session();
     db.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") setTimeout(() => session(), 0);

@@ -100,3 +100,13 @@ test("YouTube import follows pagination and ignores inaccessible videos", async 
     globalThis.fetch = original;
   }
 });
+
+test('verified YouTube imports extend the member catalogue server-side without exposing credentials',async()=>{
+ const {onRequest}=await import('../functions/api/films.js');const original=globalThis.fetch;let sync=[];
+ globalThis.fetch=async(url,options)=>{
+ if(String(url).includes('/channels?'))return Response.json({items:[{contentDetails:{relatedPlaylists:{uploads:'UU123'}}}]});
+ if(String(url).includes('/playlistItems?'))return Response.json({items:[{contentDetails:{videoId:'abcdefghij1'},snippet:{title:'A new verified channel upload'}}]});
+ assert.equal(String(url),'https://test.supabase.co/rest/v1/rpc/portal_sync_catalog');assert.equal(options.headers.apikey,'sb_secret_test_only');sync.push(JSON.parse(options.body));return Response.json(null);
+ };
+ try{const response=await onRequest({request:new Request('https://example.test/api/films'),env:{YOUTUBE_API_KEY:'youtube_test_only',MEMBERS_ENABLED:'true',SUPABASE_URL:'https://test.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'sb_secret_test_only'},waitUntil:()=>{}});const data=await response.json();assert.equal(data.librarySync,'ready');assert.deepEqual(sync,[{p_ids:['abcdefghij1']}]);assert(!JSON.stringify(data).includes('test_only'));}finally{globalThis.fetch=original;}
+});

@@ -1,3 +1,4 @@
+import {account,ready,savedFilms,setFilm,rpc} from './account.js';
 import { escapeHTML as e, filmCard, safeURL } from "./ui.js";
 const $ = (s) => document.querySelector(s);
 let films = [];
@@ -11,15 +12,7 @@ export function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => node.classList.remove("show"), 3500);
 }
-function saved() {
-  try {
-    return JSON.parse(localStorage.getItem("draconia-saved") || "[]").filter(
-      (v) => typeof v === "string",
-    );
-  } catch {
-    return [];
-  }
-}
+const saved = savedFilms;
 function syncSaved() {
   const ids = saved();
   document.querySelectorAll("[data-save]").forEach((b) => {
@@ -69,7 +62,7 @@ function openVideo(id) {
   };
   $("#video-dialog").showModal();
 }
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const video = event.target.closest("[data-video]");
   if (video) {
     openVideo(video.dataset.video);
@@ -77,23 +70,20 @@ document.addEventListener("click", (event) => {
   }
   const save = event.target.closest("[data-save]");
   if (save) {
+    await ready;
     const id = save.dataset.save,
       ids = saved(),
       exists = ids.includes(id);
     try {
-      localStorage.setItem(
-        "draconia-saved",
-        JSON.stringify(exists ? ids.filter((x) => x !== id) : [...ids, id]),
-      );
+      save.disabled=true;
+      const target=await setFilm(id,{saved:!exists});
       syncSaved();
-      if (activeFilter === "saved") renderFilms();
-      toast(
-        exists ? "Removed from saved films" : "Saved for later in this browser",
-      );
-    } catch {
-      toast("This browser could not save the film.");
-    }
+      if(activeFilter==='saved')renderFilms();
+      toast(exists?'Removed from saved films':target==='account'?'Saved to your member collection':'Saved for later in this browser');
+    } catch(err) {toast(err.message||'This film could not be saved.');}
+    finally{save.disabled=false;}
   }
+
   const closer = event.target.closest("[data-close-dialog]");
   if (closer) closer.closest("dialog").close();
 });
@@ -250,3 +240,14 @@ function progress() {
 addEventListener("scroll", progress, { passive: true });
 addEventListener("resize", progress);
 progress();
+
+document.addEventListener('draconia-account',()=>{syncSaved();if(activeFilter==='saved')renderFilms();document.querySelectorAll('[data-member-link]').forEach(n=>{n.textContent=account.user?'My chapter':'Join the story';});});
+await ready;
+syncSaved();
+if(document.querySelector('.social-grid')&&account.db&&account.flags.members){
+ try{const content=await rpc('portal_public');for(const [id,url] of Object.entries(content?.socials||{})){
+ const card=document.querySelector(`[data-platform="${id}"]`);if(!card||!safeURL(url))continue;
+ const old=card.querySelector('a,.unavailable-link');const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent=`Follow on ${id==='x'?'X':id==='youtube'?'YouTube':id==='tiktok'?'TikTok':'Instagram'}`;old?.replaceWith(link);
+ const note=card.querySelector('.metric-note');if(note?.textContent==='Profile coming soon')note.textContent='Count not connected yet';
+ }}catch{ /* Existing verified links remain usable. */ }
+}

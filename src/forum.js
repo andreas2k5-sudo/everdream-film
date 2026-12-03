@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import {account as sharedAccount,ready,refreshAccount,rpc as portalRpc} from "./account.js";
 import { escapeHTML as e } from "./ui.js";
 const $ = (s) => document.querySelector(s);
 const names = {
@@ -11,11 +11,13 @@ let db,
   user,
   profile,
   isMod = false,
-  category = "all",
+  category = new URLSearchParams(location.search).get("category") || "all",
   page = 0,
   generation = 0,
   currentTopic = null,
   replyPage = 0;
+if(!names[category]) category="all";
+document.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b.dataset.category===category));
 const PAGE = 20,
   REPLIES = 50;
 const selectedFilm = new URLSearchParams(location.search).get("film");
@@ -180,7 +182,7 @@ async function openThread(id) {
   $(".conversation-starters").hidden = true;
   const view = $("#thread-view");
   view.hidden = false;
-  view.innerHTML = `<button class="text-link" id="back-topics">All conversations</button><header class="thread-header"><span class="topic-category">${e(names[t.category])}</span>${t.spoiler ? '<span class="tag">Spoilers</span>' : ""}<h2>${e(t.title)}</h2><p class="post-author">${e(t.author?.display_name || "Member")} · ${date(t.created_at)}</p></header><article class="thread-post">${t.spoiler ? `<details class="spoiler-body"><summary>Show post with spoilers</summary><p class="post-body">${e(t.body)}</p></details>` : `<p class="post-body">${e(t.body)}</p>`}${actions("topic", t.id, t.author_id, t.hidden, t.locked)}</article><div id="thread-replies"></div><button class="button button-ghost" id="more-replies" hidden>Load more replies</button>${t.locked ? '<p class="small-note">This conversation is closed for new replies.</p>' : user && profile ? '<form class="reply-form" id="reply-form"><label>Your reply<textarea name="body" required minlength="2" maxlength="10000" rows="4"></textarea></label><button class="button" type="submit">Post reply</button><p class="form-status" role="status"></p></form>' : '<p class="small-note">Sign in and choose a display name to add your reply.</p><button class="button button-ghost" id="reply-sign-in">Sign in to reply</button>'}`;
+  view.innerHTML = `<button class="text-link" id="back-topics">All conversations</button><header class="thread-header"><span class="topic-category">${e(names[t.category])}</span>${t.spoiler ? '<span class="tag">Spoilers</span>' : ""}<h2>${e(t.title)}</h2><p class="post-author"><a href="profile.html?member=${t.author_id}">${e(t.author?.display_name || "Member")}</a> · ${date(t.created_at)}</p>${user && sharedAccount.flags.members ? '<button class="text-link" id="follow-thread">Follow conversation</button>' : ""}</header><article class="thread-post">${t.spoiler ? `<details class="spoiler-body"><summary>Show post with spoilers</summary><p class="post-body">${e(t.body)}</p></details>` : `<p class="post-body">${e(t.body)}</p>`}${actions("topic", t.id, t.author_id, t.hidden, t.locked)}</article>${t.spoiler?'<details class="spoiler-body"><summary>Show replies with spoilers</summary><div id="thread-replies"></div></details>':'<div id="thread-replies"></div>'}<button class="button button-ghost" id="more-replies" hidden>Load more replies</button>${t.locked ? '<p class="small-note">This conversation is closed for new replies.</p>' : user && profile ? '<form class="reply-form" id="reply-form"><label>Your reply<textarea name="body" required minlength="2" maxlength="10000" rows="4"></textarea></label><button class="button" type="submit">Post reply</button><p class="form-status" role="status"></p></form>' : '<p class="small-note">Sign in and choose a display name to add your reply.</p><button class="button button-ghost" id="reply-sign-in">Sign in to reply</button>'}`;
   $("#back-topics").onclick = closeThread;
   $("#reply-sign-in")?.addEventListener("click", account);
   $("#more-replies").onclick = () => {
@@ -200,6 +202,16 @@ async function openThread(id) {
   });
   history.replaceState(null, "", `community.html?thread=${id}`);
   await loadReplies();
+  const follow=document.querySelector('#follow-thread');
+  if(follow){
+    const {data,error}=await db.from('portal_follows').select('topic_id').eq('topic_id',id).eq('member_id',user.id).maybeSingle();
+    if(currentTopic?.id!==id)return;
+    if(error){follow.textContent='Following is temporarily unavailable';follow.disabled=true;return;}
+    let followed=!!data;
+    follow.textContent=followed?'Following · stop notices':'Follow conversation';
+    follow.setAttribute('aria-pressed',String(followed));
+    follow.onclick=async()=>{follow.disabled=true;try{await portalRpc('portal_follow',{p_topic:id,p_follow:!followed});followed=!followed;follow.textContent=followed?'Following · stop notices':'Follow conversation';follow.setAttribute('aria-pressed',String(followed));}catch(err){notice(errMessage(err));}finally{follow.disabled=false;}};
+  }
 }
 async function loadReplies() {
   const t = currentTopic;
@@ -223,7 +235,7 @@ async function loadReplies() {
     data
       .map(
         (r) =>
-          `<article class="thread-post"><p class="post-author">${e(r.author?.display_name || "Member")} · ${date(r.created_at)}${r.hidden ? " · Hidden" : ""}</p><p class="post-body">${e(r.body)}</p>${actions("reply", r.id, r.author_id, r.hidden)}</article>`,
+          `<article class="thread-post"><p class="post-author"><a href="profile.html?member=${r.author_id}">${e(r.author?.display_name || "Member")}</a> · ${date(r.created_at)}${r.hidden ? " · Hidden" : ""}</p><p class="post-body">${e(r.body)}</p>${actions("reply", r.id, r.author_id, r.hidden)}</article>`,
       )
       .join(""),
   );
@@ -271,6 +283,7 @@ $("#profile-form").onsubmit = async (ev) => {
       p_name: form.get("displayName"),
     });
     if (error) throw error;
+    await refreshAccount();
     await refreshUser();
   });
 };
@@ -399,8 +412,8 @@ async function refreshUser() {
   await loadReports();
 }
 try {
-  const r = await fetch("/api/forum-config");
-  const config = r.ok ? await r.json() : null;
+  await ready;
+  const config = {enabled:sharedAccount.flags.forum};
   if (!config?.enabled) {
     status("The doors will open soon.");
     $("#forum-list").innerHTML = empty(
@@ -409,9 +422,7 @@ try {
     );
     $("#account-button").textContent = "Sign-in opens soon";
   } else {
-    db = createClient(config.url, config.publishableKey, {
-      auth: { flowType: "pkce", detectSessionInUrl: true },
-    });
+    db = sharedAccount.db;
     await refreshUser();
     const id = new URLSearchParams(location.search).get("thread");
     if (id) await openThread(id);

@@ -18,6 +18,8 @@ const types = {
 };
 const apiNames = new Set([
   "films",
+  "account-config",
+  "quiz",
   "social",
   "forum-config",
   "support",

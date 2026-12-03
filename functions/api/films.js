@@ -1,3 +1,4 @@
+import {databaseReady,serverRPC} from '../../server/fundraising.js';
 import { json, getOnly, fetchJSON, cached } from "../../server/http.js";
 import { catalog, site } from "../../server/site-data.js";
 export function classify(title) {
@@ -64,9 +65,14 @@ export async function onRequest(context) {
   if (wrong) return wrong;
   if (!context.env.YOUTUBE_API_KEY)
     return json({ ...catalog, source: "curated" }, 200, "public, max-age=300");
-  return cached(context, "films-v1", async () => {
+  return cached(context, "films-v2", async () => {
     try {
-      return json(await fetchFilms(context.env), 200, "public, max-age=3600");
+      const result=await fetchFilms(context.env);
+      if(context.env.MEMBERS_ENABLED==='true'&&databaseReady(context.env)){
+        try{await serverRPC(context.env,'portal_sync_catalog',{p_ids:result.items.map(f=>f.id)});result.librarySync='ready';}
+        catch{result.librarySync='unavailable';}
+      }
+      return json(result, 200, "public, max-age=3600");
     } catch {
       return json(
         { ...catalog, source: "curated", syncStatus: "unavailable" },

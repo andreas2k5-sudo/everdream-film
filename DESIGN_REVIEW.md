@@ -26,3 +26,15 @@ Root verification: seven existing automated test groups passed after the navigat
 **Decision: design and user experience approved at 9.0/10 after two revision rounds.**
 
 This review does not certify account setup or payment readiness. Supabase, forum email delivery, Ko-fi/PayPal connection and encrypted server configuration still need activation as described in DRACONIA_SETUP.md and KOFI_SETUP.md. Production is unchanged; the approved revision is for the preview branch.
+
+# Member-world expansion — 3 December 2026
+
+A separate independent reviewer inspected the five added pages and shared navigation, without implementing changes. The first review scored **9.0/10**: atmosphere 2.30/2.50, navigation 1.75/2.00, hierarchy 1.40/1.50, content rhythm 1.80/2.00, responsiveness/accessibility 1.75/2.00.
+
+The reviewer verified browser-only film saving/removal and persistence across reloads; the complete five-question practice quiz, results/explanations/restart; Explore navigation and Escape/focus return; and members, atlas and noticeboard layouts at 375 px without horizontal overflow. Unconnected accounts, studio, polls and public-profile states were honest. Authenticated screens still require a connected Supabase project for a full browser integration check.
+
+One follow-up revision moved member/quiz/noticeboard links above the illustrated navigation cards, replaced the ambiguous mobile diamond with a person emblem and “Member” caption, and restricted saved-film achievements to a server-maintained catalogue. Only the server’s service role can import further verified YouTube channel IDs. The reviewer rechecked these changes and independently ran the member database tests.
+
+**Final independent score: 9.1/10. Preview approved after one follow-up revision (within the five-round maximum).**
+
+Root validation: all 12 automated test groups passed, all 14 pages have one H1, unique IDs and valid local links/assets, and Cloudflare’s pinned Wrangler 3.114.17 compiled the Functions bundle successfully. Tests include PostgreSQL persistence, private collections/profiles, award and vote permissions, closed polls, hidden-thread notification privacy, quiz grading, verified catalogue import, and all existing forum/funding tests. Middleware source blocking is also tested locally; deployment HTTP verification is recorded separately when completed.

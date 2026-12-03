@@ -16,6 +16,7 @@ I Supabase SQL Editor körs dessa filer, i ordning och en gång:
 
 1. `supabase/migrations/202612020001_forum.sql`
 2. `supabase/migrations/202612020002_support.sql`
+3. `supabase/migrations/202612030003_members.sql`
 
 De skapar separata tabeller för forum och insamling med databasstyrda behörigheter. Det andra skriptet skapar ett riktigt tomt mål på 350 USD och ett separat tomt testmål. Inga testbetalningar läggs in. Skripten är första installationen; kör inte om dem på en redan installerad databas.
 
@@ -27,8 +28,9 @@ I **Workers & Pages → everdream-film → Settings → Variables and Secrets** 
 | --- | --- |
 | `SUPABASE_URL` | Projektets exakta `https://…supabase.co`-adress, utan avslutande snedstreck. |
 | `SUPABASE_PUBLISHABLE_KEY` | Publik `sb_publishable_…` eller äldre `anon`-nyckel. Aldrig en service-role-/secret-nyckel här. |
+| `MEMBERS_ENABLED` | `true` när den tredje migrationen och medlemsinloggningen är redo. |
 | `FORUM_ENABLED` | `true` när forumets databas och inloggning är redo. Annars utelämnad. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Krypterad serverhemlighet för insamlingens serverfunktioner. Äldre service-role-JWT eller ny Supabase secret key. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Krypterad serverhemlighet för insamlingens serverfunktioner och import av verifierade YouTube-filmer till medlemskatalogen. Äldre service-role-JWT eller ny Supabase secret key. |
 | `FUNDRAISER_ENABLED` | `true` när insamlingsdatabasen finns. |
 
 Alla privata nycklar läggs in som **Secret / Encrypt**, inte i GitHub, sidans JSON-filer eller chatt. Den publika Supabase-nyckeln är avsedd för webbläsaren; databasen kontrollerar ändå användarnas rättigheter.
@@ -51,7 +53,7 @@ Moderatorn kan granska anmälningar, dölja/återställa inlägg, låsa trådar 
 
 ## 5. Sociala konton
 
-Profiladresser ändras i `data/site.json`, följt av `npm run build`. Instagram, TikTok och X står som placeholders tills de riktiga adresserna finns. YouTube är ansluten som publik länk till den verifierade Beyond Hogwarts-kanalen.
+Profiladresser kan ändras i redaktörssidan `studio.html` när medlemsdatabasen är ansluten. Utan databas ändras de i `data/site.json`, följt av `npm run build`. Instagram, TikTok och X står som placeholders tills de riktiga adresserna finns. YouTube är ansluten som publik länk till den verifierade Beyond Hogwarts-kanalen.
 
 Automatiska räknare är valfria och behöver respektive plattforms behörighet:
 
@@ -81,3 +83,51 @@ Följ **[KOFI_SETUP.md](KOFI_SETUP.md)**. Insamlingsadmin använder e-post/löse
 Mätaren och kopplingen är byggda för befintlig Cloudflare Pages Functions och Supabase Free. Inga extra abonnemang behövs för själva lösningen inom gratisgränserna. Cloudflare Functions delar Workers-kvoten; Supabase Free har begränsningar för databas, trafik och konton och kan pausas efter låg aktivitet. Övervaka användning och eventuella pausmeddelanden. Om databasen är nere returnerar webhooken fel så att Ko-fi kan försöka igen; obehandlade betalningar måste stämmas av manuellt om omförsöken tar slut. Gratisnivå innebär ingen garanterad drift.
 
 Kontrollerade källor 2 december 2026: [Cloudflare Pages Functions-priser](https://developers.cloudflare.com/pages/functions/pricing/), [Supabase Free](https://supabase.com/pricing), [projektpaus](https://supabase.com/docs/guides/platform/free-project-pausing). Betalningsavgifter är separata. Inga betalda uppgraderingar görs automatiskt av koden.
+
+## 8. Medlemskap, quiz och redaktörssida — 3 december 2026
+
+Kör även `supabase/migrations/202612030003_members.sql` **en gång, efter de två tidigare migrationerna**. Den skapar privata samlingar, profiler, märken, trådföljning, omröstningar, nyheter och quizresultat. Endast quizfrågorna läggs in som innehåll. Inga påhittade medlemmar, röster, märken eller betalningar skapas.
+
+Lägg till `MEMBERS_ENABLED=true` i Cloudflare först när migrationen är installerad. Kontosystemet återanvänder `SUPABASE_URL` och `SUPABASE_PUBLISHABLE_KEY`. Lägg till följande Auth Redirect URLs i Supabase för **varje miljö du faktiskt använder**:
+
+- `https://everdreamfilm.com/members.html`
+- `https://everdreamfilm.com/studio.html`
+- `https://codex-draconia-redesign.everdream-film.pages.dev/members.html`
+- `https://codex-draconia-redesign.everdream-film.pages.dev/studio.html`
+- Behåll tidigare `/community.html`-adresser.
+
+Använd separata Supabase-projekt för test/preview och produktion om testkonton och testinnehåll ska hållas helt åtskilda. Inloggningslänken använder PKCE och ska öppnas i samma webbläsare som begärde länken.
+
+### Det medlemmen får
+
+- **My chapter** (`members.html`): privat filmsamling, självmarkerad sett-status, bio, sex valbara emblem, sex achievements och valfri offentlig profil. E-post, filmer, quizresultat och notifieringar publiceras aldrig på profilen.
+- **The story atlas** (`lore.html`): karaktärsporträtt, tittordning och ett femfrågors quiz. Gäster kan spela direkt utan konto. Övningsresultat ger inga märken och sparas inte. Medlemsquiz rättas av databasen och bästa resultatet sparas.
+- **The noticeboard** (`journal.html`): endast publicerade produktionsnyheter och omröstningar. En röst per konto, ändringsbar tills omröstningen stängs. En omröstning med röster får inte byta fråga eller alternativ.
+- **Forum**: följ en tråd för privata notifieringar om nya svar. Notifieringarna innehåller inte svarstext, författarnamn eller spoilertitlar. Dolda trådar och svar ger inga notifieringar. Notiser uppdateras när medlemssidan laddas; inga e-postutskick eller pushnotiser skickas.
+
+Gästsamlingen stannar i webbläsaren. När en medlem väljer import kopieras den uttryckligen till kontot. På en delad dator är gästsamlingen gemensam för webbläsaren; kontosamlingar är privata. Funktionen följer inte upp om en film faktiskt spelats klart på YouTube.
+
+### Din redaktörssida
+
+`https://codex-draconia-redesign.everdream-film.pages.dev/studio.html` använder samma ägarlista (`fund_admins`) som insamlingsadministrationen. Kör ägarsteget i KOFI_SETUP.md även om du bara vill administrera innehållet; det aktiverar inga betalningar. Forumets moderatorer får inte automatiskt dessa rättigheter.
+
+Här kan du:
+
+1. Skriva, spara utkast, publicera och avpublicera produktionsnyheter. Lägg valfritt till ett riktigt YouTube-video-ID.
+2. Skapa omröstningar, välja sluttid, ändra innan röster inkommit och stänga/avpublicera dem.
+3. Lägga in riktiga sociala profiladresser. Detta ansluter länkarna; följarantal kräver fortfarande plattformens API enligt steg 5. Räknarnas konton ändras inte automatiskt när en profillänk ändras.
+4. Ange sista datum för **Founding Member**. Tomt datum innebär att märket inte är öppet. Profilens skapandedatum styr behörigheten. Märket tilldelas när medlemmen besöker sin medlemssida eller gör en aktivitet; redan tilldelade märken bevaras om datumet ändras.
+5. Ge eller återkalla **Artist’s Mark** för ett valt medlems-ID, till exempel från `profile.html?member=…`. Offentliga profiler kräver medlemmens medgivande; visningsnamn och ID finns också i Supabases `forum_profiles`.
+6. Se en administrationshistorik och gå vidare till den befintliga insamlingsadministrationen.
+
+Övriga märken räknas av servern: profil, fem sparade filmer, första synliga inlägget/svaret och minst 80 procent i ett medlemsquiz. Märken är kosmetiska och kräver ingen betalning. Quizet är avsett för underhållning, inte en tävling med priser; dess frågor och implementation finns i projektets källkod.
+
+### Kontroller efter anslutning
+
+Skapa två separata testmedlemmar och kontrollera att A inte kan läsa B:s samling eller notifieringar. Prova e-postlänk, utloggning, profil med offentlighet av/på, sparad film, import, sett-status, quiz, följd tråd och ett svar från det andra kontot. Testa ägaråtkomst, ett utkast, en publicerad nyhet och en omröstning med båda kontona. Kontrollera mobilens profilformulär och ägarformulär efter anslutning. Den här versionens automatiska tester kör riktiga PostgreSQL-regler lokalt; full e-postinloggning och de anslutna formulären behöver fortfarande detta integrationstest mot Supabase.
+
+Inga nya abonnemang eller betalda API:er har aktiverats. Uppdatera serverhemligheter och anslutningar i respektive leverantörs inställningar, aldrig på en publik sida eller i GitHub.
+
+### Nya filmer i medlemskatalogen
+
+Samlingar och Archivist-märket godtar bara film-ID:n i serverns katalog. De 24 befintliga filmerna ingår i migrationen. Med `YOUTUBE_API_KEY`, `MEMBERS_ENABLED=true`, `SUPABASE_URL` och den krypterade `SUPABASE_SERVICE_ROLE_KEY` importerar `/api/films` nya verifierade uppladdningar från den konfigurerade kanalen till katalogen vid uppdatering (cache upp till en timme). Om anslutningen saknas eller importen misslyckas fungerar de befintliga filmerna; nya filmer kan då visas men inte sparas till kontot förrän katalogen synkroniserats. En publik klient kan inte lägga in påhittade film-ID:n för att tjäna märket.
