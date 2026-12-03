@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import {takeInvitation,verifyInvitation} from './invitations.js';
 export const account = { db:null, user:null, profile:null, flags:{}, films:[], error:null, loading:true };
 let revision=0;
 function announce(){ document.dispatchEvent(new CustomEvent('draconia-account')); }
@@ -23,10 +24,13 @@ export async function refreshAccount(){
  if(rev===revision){account.loading=false;announce();}
 }
 export const ready=(async()=>{
+ const invitation=takeInvitation(location,history);
  try{
  const r=await fetch('/api/account-config'); if(!r.ok)throw Error();const c=await r.json();
  account.flags=c.features||{};
- if(c.enabled){account.db=createClient(c.url,c.publishableKey,{auth:{flowType:'pkce',detectSessionInUrl:true}});await refreshAccount();
+ if(c.enabled){account.db=createClient(c.url,c.publishableKey,{auth:{flowType:'pkce',detectSessionInUrl:true}});
+ const inviteError=invitation?(c.features?.members?await verifyInvitation(account.db.auth,invitation):'Member invitations are not open yet.'):null;
+ await refreshAccount();if(inviteError){account.error=inviteError;announce();}
  account.db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++revision;account.user=null;account.profile=null;account.films=[];account.loading=false;announce();}else if(['SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(refreshAccount,0);});}
  }catch{account.error='Account services are temporarily unavailable.';}
  account.loading=false;announce();return account;
