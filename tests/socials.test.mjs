@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import {socialProfile,metricView,subscriberMilestone} from '../src/social-model.js';
 import {readSnapshots} from '../server/social-snapshots.js';
 import {collectMetrics,numberOrNull,onRequest} from '../functions/api/social.js';
+import {onRequest as tiktokProfile} from '../functions/api/tiktok-profile.js';
+import {readFile} from 'node:fs/promises';
+
+test('official TikTok embed runs in a separately sandboxed document, outside the member page CSP',async()=>{
+ const response=await tiktokProfile({request:new Request('https://example.test/api/tiktok-profile?profile=evil'),env:{SUPABASE_SERVICE_ROLE_KEY:'never-public'}});
+ assert.equal(response.status,200);
+ const html=await response.text(),csp=response.headers.get('content-security-policy');
+ assert.match(html,/data-unique-id="beyondhogwarts89"/);
+ assert.match(html,/https:\/\/www.tiktok.com\/embed.js/);
+ assert(!html.includes('never-public'));assert(!html.includes('evil'));
+ assert.match(csp,/sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox/);
+ assert(!csp.includes('allow-same-origin'));assert.match(csp,/frame-ancestors 'self'/);
+ const parent=await readFile(new URL('../_headers',import.meta.url),'utf8');
+ assert.match(parent,/script-src 'self';/);assert.match(parent,/frame-src 'self' https:\/\/www.youtube-nocookie.com;/);
+ const client=await readFile(new URL('../src/socials.js',import.meta.url),'utf8');
+ assert.match(client,/frame.src='\/api\/tiktok-profile'/);assert(!client.includes('srcdoc'));
+ assert.equal((await tiktokProfile({request:new Request('https://example.test/api/tiktok-profile',{method:'POST'})})).status,405);
+});
 
 test('social destinations only accept the correct platform profile, not credentials or tracking URLs',()=>{
  assert.equal(socialProfile('instagram','https://www.instagram.com/draconia/?igsh=abc'),'https://www.instagram.com/draconia');

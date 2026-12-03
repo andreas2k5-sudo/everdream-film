@@ -53,9 +53,8 @@ function prepareTikTok(){
   button.onclick=()=>{
    const frame=document.createElement('iframe');frame.title='Official Beyond Hogwarts TikTok profile and statistics';frame.className='tiktok-profile-frame';
    frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');frame.referrerPolicy='strict-origin-when-cross-origin';
-   const username=new URL(url).pathname.slice(2);
-   // Official creator embed markup, isolated from the site's member session.
-   frame.srcdoc=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#fff}blockquote{margin:0 auto!important}.tiktok-embed iframe{width:100%!important;max-width:100%;height:620px!important;min-height:620px;border:0}</style><blockquote class="tiktok-embed" cite="${url}" data-unique-id="${username}" data-embed-type="creator" style="max-width:720px;min-width:288px" data-embed-from="oembed"><section><a target="_blank" href="${url}">@${username}</a></section></blockquote><script async src="https://www.tiktok.com/embed.js"></script></html>`;
+   // Serve the official widget in its own restricted, opaque-origin document.
+   frame.src='/api/tiktok-profile';
    button.replaceWith(frame);
   };
  });

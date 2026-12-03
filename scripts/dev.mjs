@@ -21,6 +21,7 @@ const apiNames = new Set([
   "account-config",
   "quiz",
   "social",
+  "tiktok-profile",
   "forum-config",
   "support",
   "kofi",
