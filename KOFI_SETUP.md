@@ -1,6 +1,8 @@
 # Aktivera Draconias avsnittsmål med Ko-fi
 
-Status 3 december 2026: implementationen är byggd och automatiskt testad. **Supabase är ansluten i preview** och den driftsatta `/api/support` returnerar det beständigt sparade målet **0 av 350 USD**. Ko-fi-kontot är skapat som Beyond Hogwarts med den verifierade profiladressen https://ko-fi.com/beyondhogwarts. USD och engångsstöd som standard är valda. PayPal är ännu inte anslutet; live- och testwebhooks är fortfarande avstängda. Inga riktiga betalningar har behandlats. Produktionshemsidan är oförändrad. Se aktiveringsläget i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) innan du fortsätter.
+Status 3 december 2026: implementationen är byggd och automatiskt testad. **Supabase är ansluten i preview** och den driftsatta `/api/support` returnerar det beständigt sparade målet **0 av 350 USD**. Ko-fi-kontot är skapat som Beyond Hogwarts med den verifierade profiladressen https://ko-fi.com/beyondhogwarts. USD och engångsstöd som standard är valda. Ägarbehörighet är tilldelad det uttryckligen godkända, bekräftade kontot. Ko-fis verifieringstoken är sparad som krypterade serverhemligheter i Cloudflare Preview.
+
+**Ett verkligt leveranstest från Ko-fis testverktyg är genomfört:** två testaviseringar gav exakt en betalningspost på 3 USD i TEST-historiken. Den publika live-mätaren förblev 0 av 350 USD. Testläget är därefter avstängt. Ko-fis webhook-adress är förberedd som `https://codex-draconia-redesign.everdream-film.pages.dev/api/kofi`, men live-mottagning är fortfarande avstängd. PayPal måste anslutas och live-mottagningen aktiveras innan verkliga betalningar kan uppdatera mätaren. Ingen riktig betalning har gjorts. Produktionshemsidan på huvuddomänen är oförändrad; peka inte webhooken dit innan den nya backendversionen är driftsatt där.
 
 ## Vad som redan finns
 
@@ -26,7 +28,7 @@ Ko-fi skickar pengar direkt till ditt PayPal-konto. PayPals avgifter är separat
 
 ## 2. Skapa databas och ägarkonto
 
-Databasen i projektet Draconia är redan installerad med alla fyra migrationer. **Kör inte om dem.** Steg 2–3 i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) beskriver installationen för ett nytt projekt. Ett bekräftat ägarkonto finns redan. Ägarbehörigheten i `fund_admins` nedan återstår att aktivera efter ägarens godkännande.
+Databasen i projektet Draconia är redan installerad med alla fyra migrationer. **Kör inte om dem.** Steg 2–3 i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) beskriver installationen för ett nytt projekt. Ett bekräftat ägarkonto finns redan och den godkända ägarbehörigheten i `fund_admins` är aktiverad. SQL-exemplet nedan är endast en instruktion för en ny installation; upprepa inte behörighetsändringen för det befintliga kontot.
 
 Använd det befintliga bekräftade kontot; skapa inte ett dubblettkonto. För en helt ny installation skapar och bekräftar ägaren först sitt konto via den ordinarie inloggningsprocessen. Lösenord ska endast anges i tjänstens egna inloggningsfält.
 
@@ -57,7 +59,7 @@ Kontrollera att exakt ditt konto finns i `fund_admins`. En vanlig forummedlem el
 | `KOFI_LIVE_ENABLED` | `false` tills testerna är klara. |
 | `KOFI_VERIFICATION_TOKEN` | Samma verifieringstoken från Ko-fi, separat krypterad secret för den riktiga endpointen. |
 
-Ingen betalfunktion syns som aktiv innan en riktig profiladress och live-flaggan finns. Bygg/publicera om efter att variablerna sparats. Preview-miljön ska behålla `KOFI_LIVE_ENABLED=false`; använd helst en separat gratis testdatabas för fullständiga miljötester.
+Ingen betalfunktion syns som aktiv innan en riktig profiladress och live-flaggan finns. Bygg/publicera om efter att variablerna sparats. Nuvarande preview har både `KOFI_LIVE_ENABLED=false` och `KOFI_TEST_ENABLED=false` efter avslutat leveranstest. Behåll live avstängt tills PayPal är anslutet och den avsedda publika miljön är klar. Använd helst en separat gratis testdatabas för fullständiga miljötester.
 
 ## 4. Testa utan att ändra riktiga belopp
 
@@ -75,8 +77,8 @@ Ingen betalfunktion syns som aktiv innan en riktig profiladress och live-flaggan
 
 När testerna ovan är klara:
 
-1. I Ko-fi: byt webhook-URL till **`https://everdreamfilm.com/api/kofi`** för den driftsatta produktionsversionen.
-2. I Cloudflare Production: sätt `KOFI_LIVE_ENABLED=true`. Sätt `KOFI_TEST_ENABLED=false` när du är färdig med testverktyget.
+1. Kontrollera att PayPal är anslutet. Ko-fis webhook ska använda `/api/kofi` på den miljö som faktiskt kör Draconias backend. Preview-adressen är redan förberedd. Byt till **`https://everdreamfilm.com/api/kofi`** först när den nya produktionsversionen är driftsatt på huvuddomänen.
+2. I rätt Cloudflare-miljö: sätt `KOFI_LIVE_ENABLED=true`. Behåll `KOFI_TEST_ENABLED=false` efter avslutad testning. Preview och Production har separata inställningar och hemligheter.
 3. Publicera om och öppna `/support.html`. Den riktiga stödknappen ska nu öppna din egen Ko-fi-sida.
 4. När den första verkliga betalningen kommer, stäm av tre saker: mottaget belopp i Ko-fi/PayPal, betalningsreferensen på adminsidan och den publika mätaren. Ingen verklig betalning har gjorts som del av utvecklingstesterna.
 
@@ -103,7 +105,7 @@ Ko-fis dokumenterade webhook skickas vid betalning och ger ingen återbetalnings
 
 ## 7. Vad som är testat
 
-Alla tester använder tydligt märkta testhändelser i en tillfällig lokal databas. De ligger inte i den riktiga mätaren.
+De automatiserade testerna nedan använder tydligt märkta testhändelser i en tillfällig lokal databas. De ligger inte i den riktiga mätaren.
 
 - Giltig webhook → databas → publik totalsumma.
 - Fel verifieringstoken, ogiltiga belopp, fel metod, för stor payload och orimliga tidsstämplar.
@@ -116,7 +118,9 @@ Alla tester använder tydligt märkta testhändelser i en tillfällig lokal data
 - Måländring, fullfinansiering utan automatiskt målbyte, nytt mål med nollsaldo och försenad betalning till föregående mål.
 - Databasfel ger HTTP 503 så att Ko-fi kan försöka igen. Publik totalsumma ersätts inte med ett påhittat nollbelopp vid driftfel.
 
-Återstående livekontroller: faktisk Supabase-inloggning, Ko-fis leverans till Cloudflare, dina egna PayPal-betalningar och plattformarnas kontoinställningar. De går inte att verifiera utan att ansluta kontona.
+Utöver de automatiserade testerna har Ko-fis eget testverktyg levererat till Cloudflare och Supabase: två aviseringar med samma transaktionsreferens gav en beständigt sparad TEST-post på 3 USD. Databasfråga och publik supportsida bekräftade att live-totalen var oförändrad på 0 USD. Ägarrollen har verifierats i databasen.
+
+Återstående kontroller: ägarens inloggade administrationsvy, anslutning av PayPal, aktivering av live-mottagning och avstämning av den första riktiga betalningen mot Ko-fi/PayPal och den publika mätaren. Kontots eventuella Ko-fi-serviceavgift behöver också bekräftas i betalningsinställningarna. Inget betalabonnemang har aktiverats.
 
 ## Kostnad och källor
 
