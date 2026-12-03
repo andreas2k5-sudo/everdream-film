@@ -1,6 +1,22 @@
 # Draconia – anslutningar och publicering
 
-Status: ombyggnaden är byggd i en separat gren i det befintliga GitHub-repot. Inga nya betalda tjänster har aktiverats. Databas- och kontoanslutningar behöver fortfarande konfigureras. Produktionshemsidan ändras först när grenen förs in i `main` och Cloudflare publicerar den.
+Status 3 december 2026: ombyggnaden finns i preview på grenen `codex/draconia-redesign`. Supabase-databasen är installerad och insamlingsmätaren är ansluten. Medlemsregistrering, forum och betalningar är ännu inte aktiverade. Inga nya betalda tjänster har aktiverats. Produktionshemsidan är oförändrad.
+
+## Aktiveringsläge — fortsätt här
+
+- **Preview:** https://codex-draconia-redesign.everdream-film.pages.dev/
+- **Supabase:** organisation och projekt `Draconia`, projektref `reqweuzgakncileiosky`, Free, EU West (Ireland).
+- **Databasen är redan installerad:** alla tre migrationer nedan är körda och verifierade. 22 tabeller, samtliga med RLS. **Kör inte om installationsmigrationerna.** Inga medlemskonton eller betalningar fanns vid kontrollen.
+- **Cloudflare Preview:** Supabase URL och publik publishable-nyckel är sparade. Servernyckeln finns endast som krypterad Secret. `FUNDRAISER_ENABLED=true`; `MEMBERS_ENABLED`, `FORUM_ENABLED`, `KOFI_LIVE_ENABLED` och `KOFI_TEST_ENABLED` är `false`. Production har inte ändrats.
+- **Verifierat mot den driftsatta servern:** `/api/support` returnerar `status: connected`, USD, `raisedMinor: 0`, `targetMinor: 35000`, `supportUrl: null`. Ko-fi/PayPal är inte anslutna och inga riktiga betalningar har testats.
+- **Auth redirects:** Site URL är `https://everdreamfilm.com`; `community.html`, `members.html` och `studio.html` är tillåtna för både produktionsdomänen och den exakta preview-domänen ovan.
+- **Resend:** `auth.everdreamfilm.com` är verifierad. Tre DNS-poster har lagts till för underdomänen; befintlig e-post har behållits. Avsedd avsändare är `Draconia <accounts@auth.everdreamfilm.com>`.
+- **SMTP är inte klart:** den första manuella konfigurationen sparades inte. En begränsad sändningsnyckel med namnet `Draconia authentication SMTP` finns i Resend men används inte; fullständiga nyckeln har inte sparats i repo eller chatt. Skapa inte fler nycklar utan att först kontrollera befintligt läge.
+- **Officiell Resend-integration:** användaren har godkänt Auth/Projects Read + Write till endast organisationen Draconia. Projekt och domän är valda i integrationsguiden. Skapandet av nyckeln väntar på Resends mejlverifiering. Google-alternativet återgår till startsidan men har inte låst upp detta steg. Texten `Send new code in 29s` är väntetid för omsändning, inte bevis på kodens utgångstid. Begär inte upprepade nya koder.
+- **Efter verifieringen:** slutför SMTP, kontrollera att inställningarna kvarstår efter omladdning och testa en riktig inloggning. Kontrollera nyckelns domänbegränsning. Återkalla Resends installationsåtkomst när det går att behålla SMTP-kopplingen. Rensa den oanvända nyckeln vid säkert nyckelbyte.
+- **Kvar före lansering:** aktivera och prova medlemskonto/forum i preview, skapa verifierat ägarkonto och tilldela ägar-/moderatorrättigheter, anslut Ko-fi och testa separat testendpoint, koppla `CONTACT_MAILER` även i preview, lägg in riktiga sociala adresser/API-behörigheter och publicera först efter kontrollerna.
+
+De automatiska PostgreSQL- och webhooktesterna har tidigare passerat lokalt. Detta ska inte förväxlas med ett färdigt end-to-end-test av mejlleverans, medlemsinloggning eller Ko-fi mot den nya Supabase-installationen.
 
 ## 1. Behåll befintlig hosting
 

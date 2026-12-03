@@ -1,6 +1,6 @@
 # Aktivera Draconias avsnittsmål med Ko-fi
 
-Implementationen är byggd och automatiskt testad. Den är **inte kopplad till ditt Ko-fi-, PayPal- eller Supabase-konto ännu**. Det finns ingen påhittad Ko-fi-länk och inga riktiga betalningar har behandlats. Standardmålet är **0 av 350 USD**.
+Status 3 december 2026: implementationen är byggd och automatiskt testad. **Supabase är ansluten i preview** och den driftsatta `/api/support` returnerar det beständigt sparade målet **0 av 350 USD**. Ko-fi och PayPal är ännu inte anslutna; live- och testwebhooks är avstängda. Det finns ingen påhittad Ko-fi-länk och inga riktiga betalningar har behandlats. Produktionshemsidan är oförändrad. Se aktiveringsläget i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) innan du fortsätter.
 
 ## Vad som redan finns
 
@@ -26,7 +26,7 @@ Ko-fi skickar pengar direkt till ditt PayPal-konto. PayPals avgifter är separat
 
 ## 2. Skapa databas och ägarkonto
 
-Följ steg 2–3 i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) för Supabase Free och de två SQL-filerna.
+Databasen i projektet Draconia är redan installerad med alla tre migrationer. **Kör inte om dem.** Steg 2–3 i [DRACONIA_SETUP.md](DRACONIA_SETUP.md) beskriver installationen för ett nytt projekt. Ägarkontot och ägarbehörigheten nedan återstår i den aktuella installationen.
 
 I Supabase **Authentication → Users → Add user** skapar du ditt eget konto med e-post och ett starkt lösenord. Bekräfta ditt eget konto i dashboarden om du skapar det där. Lösenordet ska bara anges i Supabases eller adminsidan egna inloggningsfält.
 
