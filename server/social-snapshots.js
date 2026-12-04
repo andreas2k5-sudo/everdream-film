@@ -3,7 +3,7 @@ import {socialProfile} from '../src/social-model.js';
 export function readSnapshots(raw,now=Date.now()){
  let entries;try{entries=JSON.parse(raw||'{}');}catch{return {};}
  const valid={};
- for(const id of ['instagram','tiktok','x']){
+ for(const id of ['tiktok','x']){
   const item=entries?.[id];if(!item||!Number.isSafeInteger(item.count)||item.count<0)continue;
   const date=Date.parse(item.checkedAt),profile=socialProfile(id,item.profileUrl);
   if(!profile||!Number.isFinite(date)||date>now||now-date>30*86400000)continue;

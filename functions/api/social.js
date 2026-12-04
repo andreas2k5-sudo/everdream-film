@@ -15,7 +15,6 @@ export function numberOrNull(v) {
 export async function collectMetrics(env) {
   const metrics = {
     youtube: pending(),
-    instagram: pending(),
     tiktok: pending(),
     x: pending(),
   };
@@ -60,18 +59,6 @@ export async function collectMetrics(env) {
       },
       true,
     );
-  if (
-    env.INSTAGRAM_ACCESS_TOKEN &&
-    /^\d+$/.test(env.INSTAGRAM_USER_ID || "") &&
-    /^v\d+\.\d+$/.test(env.INSTAGRAM_API_VERSION || "")
-  )
-    add("instagram", async () => {
-      const d = await fetchJSON(
-        `https://graph.instagram.com/${env.INSTAGRAM_API_VERSION}/${env.INSTAGRAM_USER_ID}?fields=followers_count`,
-        { headers: { authorization: `Bearer ${env.INSTAGRAM_ACCESS_TOKEN}` } },
-      );
-      return d.followers_count;
-    });
   if (env.TIKTOK_ACCESS_TOKEN)
     add("tiktok", async () => {
       const d = await fetchJSON(
@@ -96,7 +83,7 @@ export async function collectMetrics(env) {
 export async function onRequest(context) {
   const wrong = getOnly(context.request);
   if (wrong) return wrong;
-  return cached(context, "social-v4", async () => {
+  return cached(context, "social-v5", async () => {
     const data = await collectMetrics(context.env);
     const error = Object.values(data.metrics).some((m) => m.status === "error");
     return json(

@@ -1,16 +1,15 @@
-import {faYoutube,faInstagram,faTiktok,faXTwitter} from '@fortawesome/free-brands-svg-icons';
+import {faYoutube,faTiktok,faXTwitter} from '@fortawesome/free-brands-svg-icons';
 import {escapeHTML as e} from '../src/ui.js';
 import {profileHandle, socialProfile} from '../src/social-model.js';
 
-const brands={youtube:faYoutube,instagram:faInstagram,tiktok:faTiktok,x:faXTwitter};
-const names={youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok',x:'X'};
+const brands={youtube:faYoutube,tiktok:faTiktok,x:faXTwitter};
+const names={youtube:'YouTube',tiktok:'TikTok',x:'X'};
 export function brandLogo(id){
   const [width,height,,,path]=brands[id].icon;
   return `<svg class="platform-logo" viewBox="0 0 ${width} ${height}" fill="currentColor" aria-hidden="true" focusable="false">${[path].flat().map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 }
 const copy={
   youtube:['The films. The full story.','Settle in for the complete episodes, character stories and everything from Beyond Hogwarts.'],
-  instagram:['A closer look.','Portraits, glimpses of the world and the details between chapters.'],
   tiktok:['A moment to get lost in.','Short scenes, familiar faces and little pieces of a much bigger story.'],
   x:['Keep the conversation going.','A place for thoughts, updates and conversations beyond the screen.'],
 };
@@ -29,7 +28,7 @@ export function socialCards(config,{feature=false}={}){
  }).join('')}</div>`;
 }
 export function followPage(config){return `
- <section class="follow-hero"><div class="follow-hero-art"><img src="assets/draconia/draconia-story.webp" alt="Draconia in the green light of the common room" width="1672" height="941"></div><div class="container follow-hero-content"><p class="eyebrow">BEYOND THE SCREEN</p><h1>The story continues.<br><em>Come a little closer.</em></h1><p>For the scenes you replay. The details you notice.<br class="desktop-break"> And the next chapter you can’t wait to see.</p><a class="button button-ghost" href="#channels">Find your favourite channel</a><div class="follow-brand-ribbon" aria-label="YouTube, Instagram, TikTok and X">${Object.keys(brands).map(id=>`<span title="${names[id]}">${brandLogo(id)}</span>`).join('')}<span class="ribbon-label">ONE WORLD. MORE WAYS IN.</span></div></div></section>
+ <section class="follow-hero"><div class="follow-hero-art"><img src="assets/draconia/draconia-story.webp" alt="Draconia in the green light of the common room" width="1672" height="941"></div><div class="container follow-hero-content"><p class="eyebrow">BEYOND THE SCREEN</p><h1>The story continues.<br><em>Come a little closer.</em></h1><p>For the scenes you replay. The details you notice.<br class="desktop-break"> And the next chapter you can’t wait to see.</p><a class="button button-ghost" href="#channels">Find your favourite channel</a><div class="follow-brand-ribbon" aria-label="YouTube, TikTok and X">${Object.keys(brands).map(id=>`<span title="${names[id]}">${brandLogo(id)}</span>`).join('')}<span class="ribbon-label">ONE WORLD. MORE WAYS IN.</span></div></div></section>
  <section class="container section follow-channels" id="channels"><div class="section-heading"><div><p class="eyebrow">THE BEYOND HOGWARTS CHANNELS</p><h2>Find your side<br><em>of the story.</em></h2></div><p>Full films, fleeting moments and conversations<br class="desktop-break"> that stay with you. Choose where we meet.</p></div>${socialCards(config,{feature:true})}<p class="follow-count-note">Counts are provided by each platform. YouTube’s public subscriber count is rounded. Manually checked counts show their check date and are not automatic.</p></section>
  <section class="container follow-invitation"><img src="assets/draconia/common-room.webp" alt="" loading="lazy" width="1536" height="1024"><div><p class="eyebrow">SOME CONVERSATIONS DESERVE A HOME</p><h2>Stay for<br><em>the conversation.</em></h2><p>Theories, favourite scenes and people who see the story the way you do. There’s a place for you in the common room.</p><div class="button-row"><a class="button" href="community.html">Enter the common room</a><button class="button button-ghost" id="share-site">Share Draconia</button></div></div></section>
  <dialog class="social-profile-dialog" id="tiktok-profile-dialog" aria-labelledby="tiktok-profile-title"><div class="profile-dialog-heading"><h2 id="tiktok-profile-title">Beyond Hogwarts on TikTok</h2><button class="icon-button" data-close-dialog aria-label="Close TikTok profile">×</button></div><div id="tiktok-profile-content"></div></dialog><section class="container follow-outro"><span class="ornament" aria-hidden="true">◇</span><p>Every follow brings someone new into this world.</p><span>THANK YOU FOR BEING PART OF IT.</span></section>`;}

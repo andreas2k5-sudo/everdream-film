@@ -1,9 +1,9 @@
-export const socialNames={youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok',x:'X'};
-const hosts={youtube:['youtube.com','www.youtube.com'],instagram:['instagram.com','www.instagram.com'],tiktok:['tiktok.com','www.tiktok.com'],x:['x.com','www.x.com','twitter.com','www.twitter.com']};
+export const socialNames={youtube:'YouTube',tiktok:'TikTok',x:'X'};
+const hosts={youtube:['youtube.com','www.youtube.com'],tiktok:['tiktok.com','www.tiktok.com'],x:['x.com','www.x.com','twitter.com','www.twitter.com']};
 export function socialProfile(id,value){
  try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.port||!hosts[id]?.includes(u.hostname))return null;
  const path=u.pathname.replace(/\/$/,'');
- const patterns={youtube:/^\/(?:@[\w.-]+|channel\/UC[\w-]+)$/,instagram:/^\/[\w.]{1,30}$/,tiktok:/^\/@[\w.]{1,24}$/,x:/^\/[a-zA-Z0-9_]{1,15}$/};
+ const patterns={youtube:/^\/(?:@[\w.-]+|channel\/UC[\w-]+)$/,tiktok:/^\/@[\w.]{1,24}$/,x:/^\/[a-zA-Z0-9_]{1,15}$/};
  if(!patterns[id].test(path))return null;
  return `${u.origin}${path}`;
  }catch{return null;}

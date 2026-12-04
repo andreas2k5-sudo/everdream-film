@@ -23,8 +23,9 @@ test('official TikTok embed runs in a separately sandboxed document, outside the
 });
 
 test('social destinations only accept the correct platform profile, not credentials or tracking URLs',()=>{
- assert.equal(socialProfile('instagram','https://www.instagram.com/draconia/?igsh=abc'),'https://www.instagram.com/draconia');
- for(const url of ['javascript:alert(1)','https://instagram.com.evil.test/draconia','https://token@instagram.com/draconia','https://instagram.com/p/post','https://tiktok.com/@draconia'])assert.equal(socialProfile('instagram',url),null);
+ assert.equal(socialProfile('tiktok','https://www.tiktok.com/@draconia/?tracking=abc'),'https://www.tiktok.com/@draconia');
+ assert.equal(socialProfile('instagram','https://www.instagram.com/draconiafilms'),null);
+ for(const url of ['javascript:alert(1)','https://tiktok.com.evil.test/@draconia','https://token@tiktok.com/@draconia','https://tiktok.com/@draconia/video/123','https://youtube.com/@draconia'])assert.equal(socialProfile('tiktok',url),null);
  assert.equal(socialProfile('tiktok','https://www.tiktok.com/@draconia'),'https://www.tiktok.com/@draconia');
  assert.equal(socialProfile('x','https://x.com/Draconia'),'https://x.com/Draconia');
 });
@@ -54,10 +55,10 @@ test('free-only configuration never calls paid X API; dated snapshots are public
 });
 test('provider failures are isolated and never expose access tokens',async()=>{
  const original=globalThis.fetch;const calls=[];
- globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});if(String(url).includes('googleapis'))return Response.json({items:[{statistics:{subscriberCount:'6110'}}]});if(String(url).includes('graph.instagram'))return Response.json({followers_count:125});return Response.json({error:{code:'access_token_invalid',message:'private_token'}});};
+ globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});if(String(url).includes('googleapis'))return Response.json({items:[{statistics:{subscriberCount:'6110'}}]});return Response.json({error:{code:'access_token_invalid',message:'private_token'}});};
  try{
  const data=await collectMetrics({YOUTUBE_API_KEY:'youtube_private_token',INSTAGRAM_ACCESS_TOKEN:'instagram_private_token',INSTAGRAM_USER_ID:'123',INSTAGRAM_API_VERSION:'v27.0',TIKTOK_ACCESS_TOKEN:'tiktok_private_token'});
- assert.equal(data.metrics.youtube.count,6110);assert.equal(data.metrics.youtube.approximate,true);assert.equal(data.metrics.instagram.count,125);assert.equal(data.metrics.tiktok.status,'error');assert.equal(data.metrics.tiktok.count,null);assert(!JSON.stringify(data).includes('private_token'));
+ assert.equal(data.metrics.youtube.count,6110);assert.equal(data.metrics.youtube.approximate,true);assert.equal(data.metrics.instagram,undefined);assert.equal(data.profiles.instagram,undefined);assert(!calls.some(c=>c.url.includes('instagram')));assert.equal(data.metrics.tiktok.status,'error');assert.equal(data.metrics.tiktok.count,null);assert(!JSON.stringify(data).includes('private_token'));
  assert.equal(calls.find(c=>c.url.includes('tiktok')).options.headers.authorization,'Bearer tiktok_private_token');
  const response=await onRequest({request:new Request('https://example.test/api/social'),env:{TIKTOK_ACCESS_TOKEN:'private_token'},waitUntil:()=>{}});assert.equal(response.headers.get('cache-control'),'public, max-age=60');
  }finally{globalThis.fetch=original;}
