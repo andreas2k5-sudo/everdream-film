@@ -38,13 +38,14 @@ async function loadMembers(){
  $('#inbox-list').innerHTML='<p>Sign in to see your notices.</p>';$('#mark-read').hidden=true;
  if(!account.user){$('#member-profile-form').reset();$('#member-profile-form').elements.badge.innerHTML='<option value="">No featured title</option>';$('#member-name').textContent='';$('#member-title').textContent='';$('#public-profile-link').removeAttribute('href');$('#badges-note').textContent='Sign in to earn and keep your achievements. Locked marks are a preview of what you can earn.';}
  document.querySelectorAll('[data-badge]').forEach(n=>{n.classList.remove('earned');n.querySelector('.badge-state').textContent=n.dataset.badge==='patron'?'Supporter reward':'Not earned';n.querySelector('.badge-date').textContent='';});
- $('#badge-summary').textContent='Six marks to discover. Earned by being part of the story.';
+ $('#badge-summary').textContent='28 community achievements. Four hidden discoveries. A story of your own.';
  if(!account.user||!account.flags.members||account.loading)return;
  const u=account.user.id;
  $('#profile-lock').textContent=account.profile?'':'Choose a display name to begin your chapter.';
  $('#member-profile-form').hidden=false;
  try{
  if(account.profile)await rpc('portal_refresh_badges');
+ const achievementCatalog=await rpc('portal_achievement_catalog');if(gen!==generation)return;metadata.achievements=achievementCatalog;
  const [{data:p,error:pe},{data:badges,error:be}]=await Promise.all([
  account.db.from('portal_profiles').select('bio,avatar,public_profile,featured_badge').eq('id',u).maybeSingle(),
  account.db.from('portal_badges').select('badge,earned_at').eq('member_id',u)]);
@@ -55,8 +56,8 @@ async function loadMembers(){
  const earned=new Map((badges||[]).map(b=>[b.badge,b.earned_at]));
  form.elements.badge.innerHTML='<option value="">No featured title</option>'+metadata.achievements.filter(b=>earned.has(b.id)).map(b=>`<option value="${b.id}">${e(b.title)}</option>`).join('');form.elements.badge.value=p?.featured_badge||'';
  for(const [id,when] of earned){const n=$(`[data-badge="${id}"]`);if(n){n.classList.add('earned');n.querySelector('.badge-state').textContent='Earned';n.querySelector('.badge-date').textContent=date(when);}}
- $('#badge-summary').textContent=`${[...earned.keys()].filter(id=>id!=="patron").length} of 6 community marks earned. Your chapter is taking shape.`;
- $('#badges-note').textContent='These six achievements are earned through participation. Patron of the Story is a separate, optional supporter reward.';
+ $('#badge-summary').textContent=`${[...earned.keys()].filter(id=>id!=="patron").length} of 28 community marks earned. Explore your points and progress.`;
+ $('#badges-note').textContent='Open the achievement chronicle for daily points, hidden marks and the leaderboard. Patron of the Story stays separate from your ranking.';
  const link=$('#public-profile-link');link.hidden=!p?.public_profile;link.href=`profile.html?member=${u}`;
  if(account.profile){inboxBefore=new Date().toISOString();const notices=await rpc('portal_inbox');if(gen!==generation||account.user?.id!==u)return;
  $('#inbox-list').innerHTML=notices.length?notices.map(n=>`<a class="inbox-notice" href="${n.kind==='reply'?`community.html?thread=${n.id}`:`journal.html#note-${n.id}`}"><span>${n.kind==='reply'?'◇':'✧'}</span><div><strong>${e(n.title)}</strong><small>${date(n.created_at)}${n.kind==='reply'?` · ${n.count} ${n.count===1?'reply':'replies'}`:''}</small></div><b><svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></b></a>`).join(''):'<p>All caught up. Follow a conversation to hear when someone replies.</p>';$('#mark-read').hidden=!notices.length;}
@@ -68,7 +69,8 @@ async function loadPublicProfile(){
  const id=new URLSearchParams(location.search).get('member');
  if(!account.db||!account.flags.members||!id||!/^[a-f0-9-]{36}$/i.test(id)){$('#public-member').innerHTML=empty('This chapter is private.','The member may not have made a public profile available.');return;}
  try{const p=await rpc('portal_public_profile',{p_member:id});if(!p){$('#public-member').innerHTML=empty('This chapter is private.','The member may not have made a public profile available.');return;}
- $('#public-member').innerHTML=`<div class="public-profile-card">${sigil(p.avatar)}<p class="eyebrow">A MEMBER OF THE COMMON ROOM</p><h2>${e(p.name)}</h2><p class="public-title">${e(titleFor(p.featured_badge))}</p><p class="post-body">${e(p.bio||'Every story has another side.')}</p><small>Joined ${date(p.joined)}</small></div><div class="section-heading"><h2>Marks of belonging.</h2></div><div class="badge-grid">${p.badges.map(b=>{const m=metadata.achievements.find(x=>x.id===b.badge);return m?`<article class="badge-card earned">${achievementArt(m.id)}<span class="badge-state">Earned</span><h3>${e(m.name)}</h3><p>${e(m.description)}</p><span class="badge-date">${date(b.earned_at)}</span></article>`:'';}).join('')}</div>`;
+ metadata.achievements=await rpc('portal_achievement_catalog',{p_member:id});
+ $('#public-member').innerHTML=`<div class="public-profile-card">${sigil(p.avatar)}<p class="eyebrow">A MEMBER OF THE COMMON ROOM</p><h2>${e(p.name)}</h2><p class="public-title">${e(titleFor(p.featured_badge))}</p><p class="post-body">${e(p.bio||'Every story has another side.')}</p><small>Joined ${date(p.joined)}</small></div><div class="section-heading"><h2>Marks of belonging.</h2></div><div class="badge-grid">${p.badges.map(b=>{const m=metadata.achievements.find(x=>x.id===b.badge);return m?`<article class="badge-card earned">${achievementArt(m.art||m.id)}<span class="badge-state">Earned</span><h3>${e(m.name)}</h3><p>${e(m.description)}</p><span class="badge-date">${date(b.earned_at)}</span></article>`:'';}).join('')}</div>`;
  }catch{$('#public-member').innerHTML=empty('This chapter could not be opened.','Please try again in a moment.');}
 }
 let quiz=null,answers=[],step=0;

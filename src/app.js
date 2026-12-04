@@ -223,8 +223,11 @@ addEventListener("scroll", progress, { passive: true });
 addEventListener("resize", progress);
 progress();
 
-document.addEventListener('draconia-account',()=>{syncSaved();if(activeFilter==='saved')renderFilms();document.querySelectorAll('[data-member-link]').forEach(n=>{n.textContent=account.user?'My chapter':'Join the story';});});
+let announcedEmber=null;
+function showDailyEmber(){const a=account.activity,key=account.user?.id+':'+a?.day;if(a?.awarded&&announcedEmber!==key){announcedEmber=key;toast('Daily ember earned · +5 points');}}
+document.addEventListener('draconia-account',()=>{showDailyEmber();syncSaved();if(activeFilter==='saved')renderFilms();document.querySelectorAll('[data-member-link]').forEach(n=>{n.textContent=account.user?'My chapter':'Join the story';});});
 await ready;
+showDailyEmber();
 syncSaved();
 if(document.querySelector('.social-grid')&&account.db&&account.flags.members){
  try{const content=await rpc('portal_public');for(const [id,url] of Object.entries(content?.socials||{}))updateSocialLink(id,url);}catch{ /* Verified fallback links remain usable. */ }

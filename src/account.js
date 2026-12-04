@@ -1,13 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import {takeInvitation,verifyInvitation} from './invitations.js';
-export const account = { db:null, user:null, profile:null, flags:{}, films:[], error:null, loading:true };
+export const account = { db:null, user:null, profile:null, flags:{}, activity:null, films:[], error:null, loading:true };
 let revision=0;
 function announce(){ document.dispatchEvent(new CustomEvent('draconia-account')); }
 export function browserFilms(){try{return JSON.parse(localStorage.getItem('draconia-saved')||'[]').filter(v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{11}$/.test(v));}catch{return [];}}
 export const savedFilms=()=>account.user&&account.flags.members?account.films.filter(f=>f.saved).map(f=>f.film_id):browserFilms();
 export async function refreshAccount(){
  const rev=++revision;
- account.films=[];account.profile=null;account.loading=true;announce();
+ account.films=[];account.profile=null;account.activity=null;account.loading=true;announce();
  try{
  const {data,error}=await account.db.auth.getUser();
  if(rev!==revision)return;
@@ -17,7 +17,9 @@ export async function refreshAccount(){
   const {data:p,error:pe}=await account.db.from('forum_profiles').select('display_name').eq('id',account.user.id).maybeSingle();
   if(pe)throw pe;
   if(rev!==revision)return;account.profile=p;
-  if(account.flags.members&&p){const {data:films,error:fe}=await account.db.from('portal_films').select('film_id,saved,watched').eq('member_id',account.user.id);if(fe)throw fe;if(rev!==revision)return;account.films=films;}
+  if(account.flags.members&&p){const {data:films,error:fe}=await account.db.from('portal_films').select('film_id,saved,watched').eq('member_id',account.user.id);if(fe)throw fe;if(rev!==revision)return;account.films=films;
+   const check=await account.db.rpc('portal_check_in');if(rev!==revision)return;account.activity=check.error?null:check.data;
+  }
  }
  account.error=null;
  }catch{if(rev===revision)account.error='Your account could not be loaded. Please refresh before making changes.';}
@@ -31,7 +33,7 @@ export const ready=(async()=>{
  if(c.enabled){account.db=createClient(c.url,c.publishableKey,{auth:{flowType:'pkce',detectSessionInUrl:true}});
  const inviteError=invitation?(c.features?.members?await verifyInvitation(account.db.auth,invitation):'Member invitations are not open yet.'):null;
  await refreshAccount();if(inviteError){account.error=inviteError;announce();}
- account.db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++revision;account.user=null;account.profile=null;account.films=[];account.loading=false;announce();}else if(['SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(refreshAccount,0);});}
+ account.db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++revision;account.user=null;account.profile=null;account.films=[];account.activity=null;account.loading=false;announce();}else if(['SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(refreshAccount,0);});}
  }catch{account.error='Account services are temporarily unavailable.';}
  account.loading=false;announce();return account;
 })();
@@ -45,4 +47,4 @@ export async function setFilm(id,fields){
  const ids=browserFilms();localStorage.setItem('draconia-saved',JSON.stringify(fields.saved?[...new Set([...ids,id])]:ids.filter(v=>v!==id)));announce();return 'browser';
 }
 export async function signIn(email,path='members.html'){if(!account.db)throw Error('Member accounts will open soon.');const {error}=await account.db.auth.signInWithOtp({email,options:{emailRedirectTo:`${location.origin}/${path}`}});if(error)throw error;}
-export async function signOut(){const {error}=await account.db.auth.signOut();if(error)throw error;account.user=null;account.profile=null;account.films=[];announce();}
+export async function signOut(){const {error}=await account.db.auth.signOut();if(error)throw error;account.user=null;account.profile=null;account.films=[];account.activity=null;announce();}
