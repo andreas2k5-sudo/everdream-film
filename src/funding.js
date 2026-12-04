@@ -13,10 +13,11 @@ async function refresh() {
     const data = await r.json();
     const n = fundingNumbers(data.goal);
     const sources = fundingSources(data.goal);
+    const estimated = Boolean(sources?.youtubeEstimated && sources.youtubeMinor > 0);
     last = data;
     for (const m of meters) {
       m.querySelector(".funding-goal-title").textContent = data.goal.title;
-      m.querySelector(".funding-raised").textContent = money(n.raised);
+      m.querySelector(".funding-raised").textContent = `${estimated ? '≈' : ''}${money(n.raised)}`;
       m.querySelector(".funding-target").textContent = money(n.target);
       m.querySelector(".funding-percent").textContent = `${n.percent}%`;
       const bar = m.querySelector("progress");
@@ -24,7 +25,7 @@ async function refresh() {
       bar.textContent = `${n.percent}%`;
       bar.setAttribute(
         "aria-valuetext",
-        `${money(n.raised)} raised of ${money(n.target)}`,
+        `${estimated ? 'Approximately ' : ''}${money(n.raised)} raised of ${money(n.target)}`,
       );
       m.querySelector(".funding-complete").hidden = !n.complete;
       const breakdown = m.querySelector('.funding-sources');
@@ -32,13 +33,14 @@ async function refresh() {
         breakdown.hidden = !sources;
         if (sources) {
           m.querySelector('.funding-kofi-amount').textContent = money(sources.kofiMinor);
-          m.querySelector('.funding-youtube-amount').textContent = money(sources.youtubeMinor);
+          m.querySelector('.funding-youtube-amount').textContent = `${estimated ? '≈' : ''}${money(sources.youtubeMinor)}`;
+          m.querySelector('.funding-estimate-label').hidden = !estimated;
           m.querySelector('.funding-youtube-status').textContent = sources.youtubeReportedOn
-            ? `Creator-reported ${sources.youtubeReportedOn}${sources.youtubeEstimated ? ' · Estimated' : ''}`
-            : 'No income recorded yet';
+            ? `YouTube income last reported on ${new Date(`${sources.youtubeReportedOn}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`
+            : 'No YouTube income recorded yet.';
           m.querySelector('.funding-adjustment-row').hidden = sources.adjustmentMinor === 0;
           m.querySelector('.funding-adjustment-amount').textContent = money(sources.adjustmentMinor);
-          m.querySelector('.funding-estimate-note').hidden = !(sources.youtubeEstimated && sources.youtubeMinor > 0);
+          m.querySelector('.funding-estimate-note').hidden = !estimated;
         }
       }
       m.classList.toggle("is-funded", n.complete);

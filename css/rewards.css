@@ -38,13 +38,35 @@ body[data-page="support.html"] .funding-section{position:relative;margin-top:-55
 .funding-scale{display:flex;justify-content:space-between;gap:15px;font-size:.57rem;letter-spacing:.13em;color:#9ebaa9;margin-top:12px;}.header-social-arrow{width:17px;height:17px;flex-shrink:0;}
 
 .funding-opening{display:block;color:#d4e5cf;font-size:.73rem;margin-top:7px;}.funding-track{animation:meter-ambience 6s ease-in-out infinite;}@keyframes meter-ambience{50%{box-shadow:inset 0 2px 6px #0008,0 0 20px #7fcb9926;}}@media(prefers-reduced-motion:reduce){.funding-track{animation:none;}}
-.funding-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0;padding:20px;border:1px solid #a6c8b13d;background:#06191080;}
+/* Keep contributions distinct from donation prices, and show how they add up. */
+.funding-sources{margin:30px 0 24px;}
 .funding-sources[hidden],.funding-sources [hidden]{display:none;}
-.funding-sources>div{display:grid;gap:6px;min-width:0;}
-.funding-sources span{font-size:.875rem;color:#c4d5cc;}
-.funding-sources strong{font-family:var(--serif);font-size:2rem;color:#e3f2e7;line-height:1.1;}
-.funding-sources small{font-size:.875rem;color:#b1c8b9;line-height:1.5;}
-.funding-estimate-note,.funding-adjustment-row{grid-column:1/-1;}
-.funding-estimate-note{font-size:.875rem;line-height:1.6;margin:0;padding-top:12px;border-top:1px solid #a6c8b126;color:#d9ddbf;}
+.funding-sources-heading{margin-bottom:17px;}
+.funding-sources-heading h3{margin:0 0 6px;font:500 1.65rem/1.2 var(--serif);color:#e5eee7;}
+.funding-sources-heading p{margin:0;color:#b8cdbf;font-size:.875rem;line-height:1.6;}
+.funding-source-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;position:relative;}
+.funding-source{min-width:0;padding:22px 24px;background:linear-gradient(135deg,#214b354d,#071d14cc);border:1px solid #a9cab144;box-shadow:inset 0 1px #e1f4e310;}
+.funding-source-youtube{background:linear-gradient(135deg,#263f354d,#081b14cc);}
+.funding-source-heading{display:flex;align-items:center;gap:11px;min-height:32px;}
+.funding-source-heading h4{margin:0;font:500 1rem/1.4 var(--sans);color:#d8e6dc;}
+.funding-source-icon{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;color:#b8dcc4;}
+.funding-source-icon svg{display:block;width:25px;height:25px;}
+.funding-source-amount{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:15px 0 8px;}
+.funding-source-amount strong{font:500 clamp(2.6rem,3.8vw,3.2rem)/1 var(--serif);color:#edf6ed;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.funding-source-amount>span{font-size:.875rem;color:#c0d7c7;}
+.funding-source-description{font-size:.875rem;line-height:1.65;color:#b8cdbf;margin:0;max-width:28ch;}
+.funding-estimate-label{display:table;margin-top:12px;padding:3px 8px;border:1px solid #b9d1c12e;color:#bcd3c4;background:#bdd8c108;font-size:.75rem;line-height:1.5;}
+.funding-source-plus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:30px;height:30px;border:1px solid #a9cab14d;background:#143222;color:#c9e6d3;border-radius:50%;font:400 1.25rem/1 var(--sans);}
+.funding-adjustment-row{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin:12px 0 0;padding:15px 18px;border:1px solid #a9cab133;background:#071d1466;font-size:.875rem;color:#c4d9cc;}
+.funding-adjustment-amount{font:500 1.7rem var(--serif);white-space:nowrap;}
+.funding-sources-caption{margin:14px 0 0;color:#c0d7c7;font-size:.875rem;line-height:1.6;text-align:center;}
+.funding-method{margin-top:20px;border-top:1px solid #a6c8b126;color:#acc6b6;font-size:.875rem;}
+.funding-method summary{width:fit-content;padding:14px 0 3px;cursor:pointer;line-height:1.6;}
+.funding-method summary:hover{color:#e2eee5;}
+.funding-method summary:focus-visible{outline:2px solid #b9d9c4;outline-offset:5px;}
+.funding-method>div{max-width:65ch;padding-top:8px;}
+.funding-method p{margin:8px 0;font-size:.875rem;line-height:1.7;}
+.funding-method .funding-estimate-note{color:#d2dfc5;}
+@media(max-width:1100px) and (min-width:601px){.funding-source{padding:18px 16px;}.funding-source-grid{gap:16px;}.funding-source-heading{gap:8px;}.funding-source-heading h4{font-size:.875rem;}.funding-source-icon{width:24px;}.funding-source-icon svg{width:22px;height:22px;}}
+@media(max-width:700px){.funding-source-grid{grid-template-columns:1fr;gap:20px;}.funding-source{padding:22px;}.funding-source-description{max-width:none;}.funding-source-plus{display:none;}.funding-source-youtube{grid-row:auto;}.funding-source-amount{margin-top:12px;}.funding-source-amount strong{font-size:2.8rem;}.funding-sources-caption{text-align:left;}}
 .admin-youtube{margin-block:24px;}.admin-youtube form{max-width:680px;}.admin-youtube .check-label{display:flex;align-items:flex-start;gap:10px;}.admin-youtube .check-label input{width:auto;margin-top:5px;flex-shrink:0;}
-@media(max-width:400px){.funding-sources{grid-template-columns:1fr;padding:16px;}}
