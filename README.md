@@ -1,51 +1,49 @@
-# Everdream Film
+# Draconia · Beyond Hogwarts
 
-Official website for Everdream Film and its first feature project, **The Black Reef**.
+The Draconia redesign of [everdreamfilm.com](https://everdreamfilm.com), in the existing Everdream Film / Cloudflare Pages repository.
 
-## Site structure
+## Develop
 
-- `index.html` — Home
-- `film.html` — The Film
-- `trailer.html` — Trailer
-- `support.html` — Support and reward tiers
-- `roadmap.html` — Production roadmap
-- `projects.html` — Current and future films
-- `about.html` — Studio story and approach
-- `contact.html` — Contact information and active contact form
-- `css/styles.css` — Shared responsive design system
-- `js/main.js` — Navigation, interactions, and asynchronous contact form behavior
-- `functions/api/contact.js` — POST-only proxy to the bound contact mail Worker
-- `CONTACT_FORM_SETUP.md` — Record of the completed Cloudflare contact architecture
-
-The production artwork is stored in `assets/images/` and used directly throughout the responsive layouts. The homepage and trailer page embed the completed concept film from the official Everdream Film YouTube upload.
-
-## Local preview
-
-From this folder, start a basic local web server:
-
-```powershell
-py -m http.server 8000
+```sh
+npm ci
+npm run build
+npm test
+npm run dev -- --port 5173
 ```
 
-Then visit [http://localhost:8000](http://localhost:8000). Stop the server with `Ctrl+C`.
+Edit `scripts/build.mjs` and `scripts/funding-templates.mjs` for page content, `scripts/portal-templates.mjs` for member pages, `css/draconia.css`, `css/chronicles.css` and `css/portal.css` for design, and `src/` for interactions. Run the build before committing: generated HTML and browser bundles are checked in so the existing root-directory Cloudflare Pages deployment can keep working. `functions/` contains Pages Functions and is bundled by Cloudflare. Do not publish `node_modules/` or local environment files.
 
-The site is plain static HTML, CSS, and JavaScript. It requires no build step and can later be deployed directly to Cloudflare Pages.
+## Pages
 
-## Contact form architecture
+- `index.html`: cinematic home, latest films, story, community, channels and episode fund.
+- `films.html`: 24 verified channel videos, search, categories, browser or private account saved list, YouTube player and discussion links.
+- `story.html`: Draconia backstory and viewing order.
+- `community.html`: own forum with Supabase accounts, threads, replies, spoilers, reports and moderation.
+- `follow.html`: social profiles and optional server-fetched platform counts.
+- `support.html`: Ko-fi episode fund, initially **$0 / $350 USD**.
+- `admin.html`: protected owner desk for goals, history, manual support and refunds.
+- `members.html`, `profile.html`: private member hub, optional public profile and six server-awarded achievements.
+- `lore.html`: story atlas, chapter timeline and server-graded practice/member quiz.
+- `journal.html`: published creator updates and one-vote-per-member polls.
+- `studio.html`: owner-only news, polls, social links, founding window and artist awards.
+- `contact.html`, `privacy.html`: contact and community/privacy information.
 
-The contact form posts to `/api/contact`, which maps to `functions/api/contact.js` on Cloudflare Pages:
+Old film, trailer, about, projects and roadmap URLs redirect to their replacements. Existing contact delivery through the `CONTACT_MAILER` service binding is preserved. The older Black Reef assets remain in the repository but are not used in the redesign.
 
-```text
-Visitor
-→ contact form
-→ /api/contact
-→ Cloudflare Pages Function
-→ CONTACT_MAILER Service Binding
-→ everdream-contact-mailer Worker
-→ EMAIL binding
-→ real studio inbox
-```
+## Connections and activation
 
-The form submits JSON asynchronously. The Pages Function is a POST-only proxy that forwards the original request through the `CONTACT_MAILER` Service Binding. The deployed `everdream-contact-mailer` Worker handles validation, honeypot rejection, and email delivery through its `EMAIL` binding. The frontend reports success only when the Worker response does.
+See **[DRACONIA_SETUP.md](DRACONIA_SETUP.md)** for website/forum/social setup and **[KOFI_SETUP.md](KOFI_SETUP.md)** for exact Ko-fi, PayPal and funding activation steps. Secrets belong in encrypted Cloudflare environment variables, never in source files or browser code.
 
-Cloudflare configuration is complete. [`CONTACT_FORM_SETUP.md`](CONTACT_FORM_SETUP.md) records the active architecture and the remaining commit, push, automatic redeploy, and live-test steps.
+The site works as a visual preview without credentials. Forum/member sign-in, persistent posts, account collections/achievements, platform counts and live payments remain disabled until their connections are configured. Missing social counts are shown as unavailable. The fund begins at the genuine empty starting balance and never contains example payments.
+
+## Tests
+
+`npm test` executes the real PostgreSQL migrations using PGlite, tests database permissions and RPCs, and drives the webhook handler through the database to the public funding API. Funding and member tests close and reopen temporary on-disk databases to verify persistence. Member tests cover private rows, public-profile opt-in, server awards, poll deduplication/closure, hidden-notification privacy and quiz answer validation. Test payments never reach an external provider or production database.
+
+The browser review covers desktop/mobile layout, navigation, film filters/search/saves, player opening, unconnected forum/admin states and the funding section. Cloudflare Functions compile with `wrangler pages functions build`. Live Ko-fi delivery, PayPal receipt, Supabase sign-in/email and the contact mail service require their deployed connections for the final live check.
+
+## Artwork and content
+
+Four new images were generated for this redesign: a Draconia/castle hero, moonlit castle, emerald common room and transparent silver/emerald serpent crest. Draconia's supplied portrait references appear in the story section. The 24 local film thumbnails come from the verified Beyond Hogwarts channel videos in `data/films.json`. Images are optimized to WebP.
+
+Social links can be changed in `data/site.json`. The creator's real Ko-fi URL is configured with server environment variable `KOFI_URL`; no example payment address is published. With a YouTube API key, `/api/films` refreshes the channel's uploads automatically; the checked-in catalogue remains the fallback.

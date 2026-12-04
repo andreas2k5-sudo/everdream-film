@@ -1,0 +1,66 @@
+{
+  "achievements": [
+    {
+      "id": "first-chapter",
+      "name": "The First Chapter",
+      "title": "Story Seeker",
+      "description": "Create your member profile.",
+      "icon": "book"
+    },
+    {
+      "id": "founding-member",
+      "name": "Founding Member",
+      "title": "Founding Member",
+      "description": "Join during the creator's launch window.",
+      "icon": "crest"
+    },
+    {
+      "id": "archivist",
+      "name": "The Archivist",
+      "title": "The Archivist",
+      "description": "Keep five different films in your collection.",
+      "icon": "archive"
+    },
+    {
+      "id": "first-words",
+      "name": "First Words",
+      "title": "Common Room Voice",
+      "description": "Publish your first visible conversation or reply.",
+      "icon": "quill"
+    },
+    {
+      "id": "lorekeeper",
+      "name": "Lorekeeper",
+      "title": "Lorekeeper",
+      "description": "Score at least 80% in a member lore quiz.",
+      "icon": "star"
+    },
+    {
+      "id": "artists-mark",
+      "name": "Artist’s Mark",
+      "title": "Featured Creator",
+      "description": "Have a fan creation selected by the creator.",
+      "icon": "moon"
+    }
+  ],
+  "avatars": [
+    "serpent",
+    "moon",
+    "book",
+    "star",
+    "quill",
+    "castle"
+  ],
+  "quiz": {
+    "id": "draconia-beginnings",
+    "title": "Behind the name",
+    "description": "Five questions to find your way into Draconia. No major plot spoilers.",
+    "version": 1
+  },
+  "supporterAchievement": {
+    "id": "patron",
+    "name": "Patron of the Story",
+    "title": "Patron of the Story",
+    "description": "Verified one-time support of $100 USD or more."
+  }
+}
