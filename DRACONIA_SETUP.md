@@ -102,3 +102,13 @@ Instagram, TikTok and X were removed at the owner's request on 4 December 2026. 
 Official references checked before removal:
 - https://developers.tiktok.com/docs/en/tiktok-api-v2-get-user-info — follower counts require authorized user.info.stats access.
 - https://docs.x.com/x-api/getting-started/pricing — user reads require payment.
+
+## Forum images
+
+Migration `202612040007_forum_images.sql` adds the private `forum-images` Storage bucket. It accepts JPEG only, 2 MiB maximum. The client accepts JPG/PNG/WebP source files up to 10 MiB, re-encodes to JPEG (max 1600 px, no original metadata), and lets members attach up to three images to new threads and replies. Each image can have a 160-character description.
+
+Reservations are created only on Publish. Storage RLS allows upload only into the authenticated, unrestricted author's reserved path, with no overwrite. Publishing checks that every stored object's size and MIME type match its reservation and attaches the images in the same transaction as the post. Failed publication preserves the draft. Removing a draft image deletes the object through Storage before deleting its reservation. Interrupted abandoned uploads count toward quotas; inspect and remove stale unlinked objects through Storage before deleting their rows. Never delete storage.objects metadata directly.
+
+Public read access follows the parent topic/reply's visibility. Moderators can review hidden images. Download links expire after five minutes; cached or already opened images cannot be recalled immediately. Existing report/hide actions also cover images. Limits: 30 image reservations per member per day, 6 unfinished uploads, 90 MiB/member, 800 MiB total reserved storage. These limits prevent uncontrolled upload growth and do not activate any paid plan.
+
+Auth audit 2026-12-04: public signup enabled, Email enabled, email confirmation required, Resend SMTP enabled, preview and production redirects configured. This configuration audit does not replace checking delivery to a new visitor's inbox. Browser fixture verified two-image selection, previews, descriptions, removal, publication and enlargement; database tests cover ownership, visibility, quotas, hidden/locked posts, banned members and rollback.

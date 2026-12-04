@@ -1,7 +1,7 @@
 // Explicit foreign keys are required: portal_follows also links topics to profiles.
 export const TOPIC_SELECT = 'id,author_id,title,category,spoiler,hidden,locked,created_at,activity_at,author:forum_profiles!forum_topics_author_id_fkey(display_name),replies:forum_replies!forum_replies_topic_id_fkey(count)';
-export const THREAD_SELECT = '*,author:forum_profiles!forum_topics_author_id_fkey(display_name)';
-export const REPLY_SELECT = '*,author:forum_profiles!forum_replies_author_id_fkey(display_name)';
+export const THREAD_SELECT = '*,author:forum_profiles!forum_topics_author_id_fkey(display_name),images:forum_images!forum_images_topic_id_fkey(id,object_path,alt_text,width,height,position)';
+export const REPLY_SELECT = '*,author:forum_profiles!forum_replies_author_id_fkey(display_name),images:forum_images!forum_images_reply_id_fkey(id,object_path,alt_text,width,height,position)';
 export const boards = [
   {id:'episodes',name:'Episode discussions',description:'Revisit a scene. Discuss the latest chapter. Share the moments that stayed with you.',icon:'◈'},
   {id:'theories',name:'Theories & lore',description:'Hidden details, unanswered questions and your predictions for the story ahead.',icon:'✧'},
@@ -20,6 +20,7 @@ export function topicQuery(db,{category='all',film=null,search='',author=null,so
 }
 export function forumError(error) {
   const message=error?.message||'';
+  if(/image|Image/.test(message)&&!/JWT|token/.test(message))return message.length<200?message:'Images could not be uploaded. Please try again.';
   if(/already in use/.test(message))return 'That display name is already in use. Try another name.';
   if(/wait 30 seconds/.test(message))return 'Please wait 30 seconds between posts. Your text is still here.';
   if(/cannot post|restricted/.test(message))return 'This account is restricted from posting. Please contact the moderator.';
