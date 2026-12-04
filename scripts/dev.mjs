@@ -17,6 +17,7 @@ const types = {
   ".woff2": "font/woff2",
 };
 const apiNames = new Set([
+  "visits",
   "films",
   "account-config",
   "quiz",

@@ -1,0 +1,11 @@
+/* A quiet, consistent strip above the masthead on every page. */
+.header-visits{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:32px;padding:4px 28px;border-bottom:1px solid #b6c8c325;background:linear-gradient(90deg,#25463544,#0a1c1433);color:#b8cdbf;font-size:.75rem;line-height:1.5}
+.header-visits-note{letter-spacing:.13em;font-size:.65rem}
+.header-visit-count{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:#cbdacf;text-underline-offset:3px}
+.header-visit-count:hover{text-decoration:underline;color:#f0f3ed}
+.header-visit-count svg{width:16px;height:16px;color:#a6c4ae}
+.header-visit-count strong{font-weight:600;color:#e5eee3;font-variant-numeric:tabular-nums}
+html{scroll-padding-top:206px}
+@media(max-width:850px){html{scroll-padding-top:150px}}
+@media(max-width:600px){.header-visits{padding-inline:14px;gap:8px}.header-visits-note{font-size:.6rem;letter-spacing:.08em}.header-visit-count{font-size:.75rem}}
+@media(max-width:360px){.site-header .menu-toggle{width:40px;min-width:40px;padding:0;gap:0}.site-header .menu-toggle span{display:none}.header-masthead{gap:7px}.header-account-actions{gap:0}}

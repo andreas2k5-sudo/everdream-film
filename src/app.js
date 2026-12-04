@@ -1,7 +1,9 @@
+import {startVisits} from './visits.js';
 import {startSocials,updateSocialLink} from './socials.js';
 import {account,ready,savedFilms,setFilm,rpc} from './account.js';
 import { escapeHTML as e, filmCard, safeURL } from "./ui.js";
 const $ = (s) => document.querySelector(s);
+startVisits();
 let films = [];
 let activeFilter = "all";
 let toastTimer;

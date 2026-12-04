@@ -47,3 +47,7 @@ The browser review covers desktop/mobile layout, navigation, film filters/search
 Four new images were generated for this redesign: a Draconia/castle hero, moonlit castle, emerald common room and transparent silver/emerald serpent crest. Draconia's supplied portrait references appear in the story section. The 24 local film thumbnails come from the verified Beyond Hogwarts channel videos in `data/films.json`. Images are optimized to WebP.
 
 Social links can be changed in `data/site.json`. The creator's real Ko-fi URL is configured with server environment variable `KOFI_URL`; no example payment address is published. With a YouTube API key, `/api/films` refreshes the channel's uploads automatically; the checked-in catalogue remains the fallback.
+
+### Site visit counter
+
+Apply `supabase/migrations/202612050011_site_visits.sql` before deploying the counter. It uses the existing server-only Supabase configuration. `/api/visits` returns the aggregate total and start date; same-origin POSTs deduplicate visits per UTC day using a keyed digest of Cloudflare’s connecting IP and browser user-agent. No counter cookies, raw IP addresses, account identifiers or page history are retained. The next counted visit after midnight removes previous days’ digests. Known crawler agents are not counted. This is an approximate daily visit total, not unique people or live online users. Historical traffic is not backfilled. Run `node --test tests/visits.test.mjs tests/visits-ui.test.mjs` to verify counting and the header display.
