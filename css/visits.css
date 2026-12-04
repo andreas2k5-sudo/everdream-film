@@ -1,11 +1,25 @@
-/* A quiet, consistent strip above the masthead on every page. */
-.header-visits{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:32px;padding:4px 28px;border-bottom:1px solid #b6c8c325;background:linear-gradient(90deg,#25463544,#0a1c1433);color:#b8cdbf;font-size:.75rem;line-height:1.5}
+/* A centered shared counter, with a larger introduction on the home page. */
+.header-visits{display:flex;align-items:center;justify-content:center;gap:18px;min-height:32px;padding:4px 28px;border-bottom:1px solid #b6c8c325;background:radial-gradient(ellipse at center,#3b624b44,#0a1c1433);color:#b8cdbf;font-size:.75rem;line-height:1.5}
 .header-visits-note{letter-spacing:.13em;font-size:.65rem}
 .header-visit-count{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:#cbdacf;text-underline-offset:3px}
 .header-visit-count:hover{text-decoration:underline;color:#f0f3ed}
 .header-visit-count svg{width:16px;height:16px;color:#a6c4ae}
-.header-visit-count strong{font-weight:600;color:#e5eee3;font-variant-numeric:tabular-nums}
+.header-visit-count strong{font-weight:600;font-size:1rem;color:#e5eee3;font-variant-numeric:tabular-nums}
+.hero:has(.hero-visit-panel){height:auto;min-height:100svh;max-height:none}
+.hero:has(.hero-visit-panel) .hero-content{padding-bottom:115px}
+.hero-visit-panel{display:flex;align-items:center;gap:24px;width:fit-content;max-width:100%;margin:12px 0 28px;padding:18px 26px;background:linear-gradient(115deg,#183d2ce8,#071c15cc);border:1px solid #b6d0bc70;box-shadow:inset 0 0 0 4px #b4ceb209,0 12px 35px #0003;position:relative}
+.hero-visit-panel::before{content:'';position:absolute;inset:-1px 18% auto;height:1px;background:linear-gradient(90deg,transparent,#e1efda,transparent)}
+.hero-visit-sigil{display:grid;place-items:center;width:44px;height:54px;border:1px solid #bfd4c163;outline:1px solid #bed5b71c;outline-offset:4px;border-radius:50%;color:#c3d8ba;flex-shrink:0}
+.hero-visit-sigil svg{width:24px;height:24px}
+.hero-visit-stat{display:flex;flex-direction:column;align-items:center;flex-shrink:0;gap:3px;color:#d4e4d4}
+.hero-visit-stat strong{font:500 clamp(3rem,4.6vw,4.25rem)/.9 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:#ecf4e5;text-shadow:0 0 28px #d4efad25}
+.hero-visit-stat>span{font-size:.875rem}
+.hero-visit-stat:hover>span{text-decoration:underline;text-underline-offset:4px}
+.hero-visit-copy{display:grid;gap:6px;border-left:1px solid #a9c5b348;padding-left:24px;min-width:0}
+.hero-visit-copy strong{font:500 1.65rem/1.1 var(--serif);color:#e1ebdd}
+.hero-visit-copy>span{font-size:.875rem;line-height:1.5;color:#b9cbbd;max-width:185px}
 html{scroll-padding-top:206px}
 @media(max-width:850px){html{scroll-padding-top:150px}}
 @media(max-width:600px){.header-visits{padding-inline:14px;gap:8px}.header-visits-note{font-size:.6rem;letter-spacing:.08em}.header-visit-count{font-size:.75rem}}
+@media(max-width:680px){.hero-visit-panel{width:100%;padding:20px 16px;gap:16px;margin:12px 0 26px}.hero-visit-sigil{display:none}.hero-visit-copy{padding-left:16px}.hero-visit-copy strong{font-size:1.4rem}.hero-visit-copy>span{font-size:.875rem}.hero-visit-stat strong{font-size:3.5rem}.hero-visit-stat>span{font-size:.75rem}.hero:has(.hero-visit-panel) .hero-image{background-size:auto 620px}}
 @media(max-width:360px){.site-header .menu-toggle{width:40px;min-width:40px;padding:0;gap:0}.site-header .menu-toggle span{display:none}.header-masthead{gap:7px}.header-account-actions{gap:0}}

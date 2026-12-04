@@ -10,11 +10,13 @@ function page(name='index.html'){
 }
 test('header shows the shared count with an accessible explanation and no account dependency',async()=>{
   const doc=page();let calls=0;
+  const extra=doc.createElement('a');extra.href='privacy.html#visitor-count';extra.innerHTML='<strong data-site-visits>—</strong><span data-visit-label=" to Draconia">visits to Draconia</span>';doc.body.append(extra);
   startVisits({doc,fetcher:async(url,options)=>{
     calls++;assert.equal(url,'/api/visits');assert.equal(options.method,'POST');assert.equal(options.credentials,'omit');
     return Response.json({total:1250,startedAt:'2026-12-05T00:00:00Z'});
   }});
   await tick();assert.equal(doc.querySelector('[data-site-visits]').textContent,'1,250');
+  assert.deepEqual([...doc.querySelectorAll('[data-site-visits]')].map(n=>n.textContent),['1,250','1,250']);assert.match(extra.getAttribute('aria-label'),/1,250 estimated visits/);
   const link=doc.querySelector('.header-visit-count');assert.match(link.title,/once per UTC day/);assert.match(link.getAttribute('aria-label'),/1,250 estimated visits/);
   doc.dispatchEvent(new doc.defaultView.Event('visibilitychange'));await tick();assert.equal(calls,1);
 });
