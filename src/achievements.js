@@ -26,13 +26,12 @@ function renderSummary(){
  $('#daily-action').hidden=member;
  $('#daily-reset').textContent=member?`Next daily ember: ${new Date(summary.next_day).toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'})} in your local time. Best streak: ${summary.best_streak} days.`:'Days reset at midnight UTC. No need to sign out and back in.';
  $('#daily-week').innerHTML=(summary?.recent_days||Array.from({length:7},()=>({}))).map(d=>`<div class="daily-day${d.visited?' is-visited':''}"><span>${d.day?new Date(`${d.day}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'short'}):'—'}</span><b aria-label="${d.day||'Day'}: ${d.visited?'visited':'no recorded visit'}">${d.visited?'✧':'·'}</b></div>`).join('');
- $('#leaderboard-visibility').hidden=!member;$('#leaderboard-signin').hidden=member;
- if(member)$('#leaderboard-visibility').elements.public.checked=summary.leaderboard_public;
+ $('#leaderboard-signin').hidden=member;
 }
 async function loadBoard(){const g=++boardGeneration;try{
  const board=await rpc('portal_leaderboard',{p_period:period});if(g!==boardGeneration)return;
  $('#leaderboard-rows').innerHTML=leaderboardRows(board.rows);$('#member-rank').textContent=board.my_rank?`#${board.my_rank}`:'—';
- $('#leaderboard-note').textContent=`${board.total} participating ${board.total===1?'member':'members'}. ${board.my_rank?`Your ${period==='month'?'monthly':'all-time'} rank: #${board.my_rank} · ${board.my_points} points.`:'Only members who opt in are listed.'}`;
+ $('#leaderboard-note').textContent=`${board.total} ${board.total===1?'member':'members'}. ${board.my_rank?`Your ${period==='month'?'monthly':'all-time'} rank: #${board.my_rank} · ${board.my_points} points.`:'Every active member profile is included automatically.'}${board.has_more?' Open the full leaderboard to see every member.':''}`;
  $('#leaderboard-period-note').textContent=period==='month'?`${new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})} · UTC`:'All community points';
  }catch(err){if(g!==boardGeneration)return;$('#leaderboard-rows').innerHTML='<tr><td colspan="4">The leaderboard is temporarily unavailable.</td></tr>';$('#leaderboard-note').textContent=message(err);}}
 async function load(){
@@ -53,6 +52,5 @@ async function load(){
 for(const el of ['#achievement-search','#achievement-state','#achievement-sort'])$(el).addEventListener(el.includes('search')?'input':'change',renderCollection);
 document.querySelectorAll('[data-achievement-category]').forEach(b=>b.onclick=()=>{category=b.dataset.achievementCategory;document.querySelectorAll('[data-achievement-category]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCollection();});
 document.querySelectorAll('[data-leaderboard-period]').forEach(b=>b.onclick=()=>{period=b.dataset.leaderboardPeriod;document.querySelectorAll('[data-leaderboard-period]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});loadBoard();});
-$('#leaderboard-visibility').onsubmit=async ev=>{ev.preventDefault();const f=ev.currentTarget,b=f.querySelector('button'),s=f.querySelector('.form-status'),u=account.user?.id;b.disabled=true;s.textContent='Saving…';try{await rpc('portal_set_leaderboard',{p_public:f.elements.public.checked});if(account.user?.id!==u)return;summary.leaderboard_public=f.elements.public.checked;s.textContent=f.elements.public.checked?'You have joined the leaderboard.':'You are no longer listed on the leaderboard.';await loadBoard();}catch(err){s.textContent=message(err);}finally{b.disabled=false;}};
 try{const r=await fetch('data/portal.json');const p=await r.json();catalog=[...p.achievements,...Array.from({length:4},(_,i)=>({id:`secret-${i+1}`,name:'Hidden achievement',description:'Explore, take part, and let the story surprise you.',category:'secrets',secret:true,points:[40,40,40,50][i],target:1,art:'secret'}))];}catch{}
 await ready;await load();document.addEventListener('draconia-account',load);
