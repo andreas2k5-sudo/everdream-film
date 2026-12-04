@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import {takeInvitation,verifyInvitation} from './invitations.js';
-export const account = { db:null, user:null, profile:null, flags:{}, activity:null, films:[], error:null, loading:true };
+import {takeAuthLink,loginURL} from './auth-flow.js';
+export const account = { db:null, user:null, profile:null, flags:{}, activity:null, films:[], error:null, loading:true, link:null, recovery:false, authBusy:false };
 let revision=0;
 function announce(){ document.dispatchEvent(new CustomEvent('draconia-account')); }
 export function browserFilms(){try{return JSON.parse(localStorage.getItem('draconia-saved')||'[]').filter(v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{11}$/.test(v));}catch{return [];}}
@@ -27,15 +28,27 @@ export async function refreshAccount(){
 }
 export const ready=(async()=>{
  const invitation=takeInvitation(location,history);
+ account.link=takeAuthLink(location,history);
+ const callback=new URLSearchParams(location.search).has('code')||!!invitation;
+ let booting=true;
  try{
  const r=await fetch('/api/account-config'); if(!r.ok)throw Error();const c=await r.json();
  account.flags=c.features||{};
  if(c.enabled){account.db=createClient(c.url,c.publishableKey,{auth:{flowType:'pkce',detectSessionInUrl:true}});
+ account.db.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){account.recovery=true;try{sessionStorage.setItem('draconia-recovery',session?.user?.id||'');}catch{}}
+  if(event==='SIGNED_OUT'){++revision;account.user=null;account.profile=null;account.films=[];account.activity=null;account.recovery=false;account.loading=false;try{sessionStorage.removeItem('draconia-recovery');}catch{}announce();}
+  else if(!booting&&!account.authBusy&&['SIGNED_IN','USER_UPDATED','PASSWORD_RECOVERY'].includes(event))setTimeout(refreshAccount,0);
+ });
+ const {error:initError}=await account.db.auth.initialize();
+ if(initError)account.link={error:'This email link could not be completed. Log in with your password or request a new email below.'};
  const inviteError=invitation?(c.features?.members?await verifyInvitation(account.db.auth,invitation):'Member invitations are not open yet.'):null;
  await refreshAccount();if(inviteError){account.error=inviteError;announce();}
- account.db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){++revision;account.user=null;account.profile=null;account.films=[];account.activity=null;account.loading=false;announce();}else if(['SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(refreshAccount,0);});}
+ try{account.recovery=account.recovery||!!account.user&&sessionStorage.getItem('draconia-recovery')===account.user.id;}catch{}
+ if((callback||account.recovery||account.link?.error)&&!/^\/login(?:\.html)?$/.test(location.pathname))location.replace(loginURL(location.pathname+location.search,account.recovery?'password':'login')+(account.link?.error?'&link_error=1':''));
+ }
  }catch{account.error='Account services are temporarily unavailable.';}
- account.loading=false;announce();return account;
+ booting=false;account.loading=false;announce();return account;
 })();
 export async function rpc(name,args){if(!account.db)throw Error('Member accounts will open soon.');const {data,error}=await account.db.rpc(name,args);if(error)throw error;return data;}
 export async function setFilm(id,fields){
@@ -46,5 +59,4 @@ export async function setFilm(id,fields){
  if(fields.watched!==undefined)throw Error('Sign in to track watched films.');
  const ids=browserFilms();localStorage.setItem('draconia-saved',JSON.stringify(fields.saved?[...new Set([...ids,id])]:ids.filter(v=>v!==id)));announce();return 'browser';
 }
-export async function signIn(email,path='members.html'){if(!account.db)throw Error('Member accounts will open soon.');const {error}=await account.db.auth.signInWithOtp({email,options:{emailRedirectTo:`${location.origin}/${path}`}});if(error)throw error;}
 export async function signOut(){const {error}=await account.db.auth.signOut();if(error)throw error;account.user=null;account.profile=null;account.films=[];account.activity=null;announce();}

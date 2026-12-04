@@ -1,5 +1,5 @@
 import './rewards.js';
-import {account,ready,rpc,signIn,signOut,refreshAccount,browserFilms,savedFilms,setFilm} from './account.js';
+import {account,ready,rpc,signOut,refreshAccount,browserFilms,savedFilms,setFilm} from './account.js';
 import {escapeHTML as e,filmCard} from './ui.js';
 const $=s=>document.querySelector(s);
 const date=v=>new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -15,9 +15,8 @@ function showLogin(){
  const f=$('#portal-login-form'),s=$('#account-status');if(!s)return;
  const enabled=account.db&&account.flags.members;
  f.hidden=!enabled||!!account.user;
- s.textContent=account.error||(account.user?'You are signed in.':enabled?'Sign in with a link sent to your email. No password to remember.':'Member accounts are being prepared. Explore the films and try the lore quiz while the doors open.');
+ s.textContent=account.error||(account.user?'You are signed in.':enabled?'Log in with your email and password, or create a free account.':'Member accounts are being prepared. Explore the films and try the lore quiz while the doors open.');
 }
-$('#portal-login-form')?.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.currentTarget,b=f.querySelector('button'),s=f.querySelector('.form-status');b.disabled=true;s.textContent='Sending your sign-in link…';try{await signIn(new FormData(f).get('email'),document.body.dataset.page);s.textContent='Check your inbox for your sign-in link.';}catch(err){s.textContent=msg(err);}finally{b.disabled=false;}});
 $('#portal-sign-out')?.addEventListener('click',async()=>{try{await signOut();}catch(err){const target=$('#account-status')||$('#studio-status');if(target)target.textContent=msg(err);}});
 function renderCollection(){
  const grid=$('#member-films');if(!grid)return;

@@ -225,8 +225,14 @@ progress();
 
 let announcedEmber=null;
 function showDailyEmber(){const a=account.activity,key=account.user?.id+':'+a?.day;if(a?.awarded&&announcedEmber!==key){announcedEmber=key;toast('Daily ember earned · +5 points');}}
-document.addEventListener('draconia-account',()=>{showDailyEmber();syncSaved();if(activeFilter==='saved')renderFilms();document.querySelectorAll('[data-member-link]').forEach(n=>{n.textContent=account.user?'My chapter':'Join the story';});});
+function syncAccountLinks(){
+ document.querySelectorAll('[data-member-link]').forEach(n=>{n.textContent=account.user?'My chapter':'Log in';const a=n.closest('a');a.href=account.user?'members.html':'login';a.setAttribute('aria-label',account.user?'My chapter':'Log in');});
+ document.querySelectorAll('[data-signup-link]').forEach(n=>n.hidden=!!account.user);
+ document.querySelectorAll('[data-menu-login]').forEach(n=>{n.textContent=account.user?'Account & password':'Log in';});
+}
+ document.addEventListener('draconia-account',()=>{showDailyEmber();syncSaved();syncAccountLinks();if(activeFilter==='saved')renderFilms();});
 await ready;
+syncAccountLinks();
 showDailyEmber();
 syncSaved();
 if(document.querySelector('.social-grid')&&account.db&&account.flags.members){
