@@ -83,7 +83,7 @@ export async function collectMetrics(env) {
 export async function onRequest(context) {
   const wrong = getOnly(context.request);
   if (wrong) return wrong;
-  return cached(context, "social-v5", async () => {
+  return cached(context, "social-v6", async () => {
     const data = await collectMetrics(context.env);
     const error = Object.values(data.metrics).some((m) => m.status === "error");
     return json(

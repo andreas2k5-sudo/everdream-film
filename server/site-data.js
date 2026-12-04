@@ -6,7 +6,7 @@ export const site = {
   "socials": {
     "youtube": "https://www.youtube.com/@BeyondHogwartsAI1",
     "tiktok": "https://www.tiktok.com/@beyondhogwarts89",
-    "x": null
+    "x": "https://x.com/anondody"
   },
   "support": {
     "url": null,
