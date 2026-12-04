@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {safeNext,loginURL,takeAuthLink,passwordProblem,authMessage,authRequest} from '../src/auth-flow.js';
+import {safeNext,loginURL,takeAuthLink,passwordProblem,authMessage,authRequest,profileMessage,displayNameProblem} from '../src/auth-flow.js';
+
+test('profile errors distinguish name conflicts from login problems without exposing server details',()=>{
+ assert.match(profileMessage({message:'That display name is already in use.'}),/logged in.*already taken/);
+ assert.doesNotMatch(profileMessage({message:'That display name is already in use.'}),/password/);
+ assert.doesNotMatch(profileMessage({message:'PRIVATE_DATABASE_DETAIL'}),/PRIVATE_DATABASE_DETAIL/);
+ for(const name of ['', '  ', 'a', 'a'.repeat(31)])assert.ok(displayNameProblem(name));
+ assert.equal(displayNameProblem('  Another reader  '),null);
+});
 
 test('login destinations cannot become external redirects or carry credentials',()=>{
  for(const path of ['https://evil.example/','//evil.example','/\\evil.example','/login','/members?token_hash=secret','/members#access_token=secret','/members?next=https://evil.example','/community?token=secret']) {

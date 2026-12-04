@@ -1,5 +1,5 @@
 import {account,ready,refreshAccount,rpc,signOut} from './account.js';
-import {safeNext,loginURL,authRequest,authMessage,passwordProblem} from './auth-flow.js';
+import {safeNext,loginURL,authRequest,authMessage,passwordProblem,displayNameProblem,profileMessage} from './auth-flow.js';
 import {escapeHTML as e} from './ui.js';
 const $=s=>document.querySelector(s),form=$('#auth-form'),params=new URLSearchParams(location.search);
 const next=safeNext(params.get('next'));
@@ -10,10 +10,10 @@ const definitions={
  forgot:['A FRESH START','Let’s get you back in.','Forgot your password, or joined with an email link? Set a password for your existing account here.','Send password email',['email']],
  resend:['ONE MORE STEP','Confirm your email.','We’ll send a fresh confirmation link. After confirming, you can use your email and password to log in.','Resend confirmation',['email']],
  password:['YOUR ACCOUNT, YOUR KEY','Choose your password.','Use this password with your email address whenever you come back.','Save password',['password','confirm']],
- profile:['ONE LAST THING','What should we call you?','Choose the public name that appears beside your posts and achievements.','Enter the common room',['name']]
+ profile:['YOU’RE LOGGED IN','Choose your public name.','One last step: choose a unique name for your posts and achievements. Your sign-in was successful.','Save name & continue',['name']]
 };
 function notice(text){$('#auth-notice').textContent=text||'';$('#auth-notice').hidden=!text;}
-function error(text){$('#auth-error').textContent=text||'';$('#auth-error').hidden=!text;}
+function error(text){$('#auth-error').textContent=text||'';$('#auth-error').hidden=!text;form.elements.name.setAttribute('aria-invalid',String(!!text&&mode==='profile'));}
 function setBusy(value){busy=value;account.authBusy=value;$('.auth-card').setAttribute('aria-busy',String(value));form.querySelector('button[type=submit]').disabled=value||!account.db;document.querySelectorAll('#auth-result button').forEach(b=>b.disabled=value);}
 function showMode(value,focus=true){
  mode=definitions[value]?value:'login';if(mode==='password'&&!account.user)mode='forgot';
@@ -23,9 +23,9 @@ function showMode(value,focus=true){
  const pw=form.elements.password;pw.autocomplete=mode==='login'?'current-password':'new-password';pw.minLength=mode==='login'?1:10;pw.value='';form.elements.confirm.value='';for(const name of ['password','confirm']){form.elements[name].type='password';const toggle=document.querySelector('[data-show-password="auth-'+name+'"]');toggle.textContent='Show';toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-label',name==='confirm'?'Show confirm password':'Show password');}
  form.querySelector('button[type=submit]').textContent=button;
  $('#password-help').hidden=!['signup','password'].includes(mode);$('#auth-existing').hidden=mode!=='login';$('#auth-free').hidden=!['login','signup'].includes(mode);
- $('#auth-help-links').innerHTML=mode==='login'?'<a href="login?mode=forgot" data-auth-mode="forgot">Forgot password?</a><a href="login?mode=resend" data-auth-mode="resend">Resend confirmation email</a>':`<a href="${loginURL(next)}" data-auth-mode="login">← Back to log in</a>${mode==='signup'?'<a href="login?mode=resend" data-auth-mode="resend">Already waiting for an email?</a>':''}`;
+ $('#auth-help-links').innerHTML=account.user?'<button type="button" class="text-link" data-sign-out>Log out / use another account</button>':mode==='login'?'<a href="login?mode=forgot" data-auth-mode="forgot">Forgot password?</a><a href="login?mode=resend" data-auth-mode="resend">Resend confirmation email</a>':`<a href="${loginURL(next)}" data-auth-mode="login">Back to log in</a>${mode==='signup'?'<a href="login?mode=resend" data-auth-mode="resend">Already waiting for an email?</a>':''}`;
  document.querySelectorAll('.auth-tabs a').forEach(a=>{if(a.dataset.authMode===mode)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- if(mode==='profile')form.elements.name.value=account.user?.user_metadata?.display_name||'';
+ if(mode==='profile'){form.elements.name.value=account.user?.user_metadata?.display_name||'';notice(`Logged in as ${account.user.email}. Choose your public name to finish setting up your profile.`);}
  setBusy(false);if(!account.db)notice('Account services are temporarily unavailable. Please refresh in a moment.');if(focus)$('#auth-title').focus();
 }
 function result(title,copy,body,icon='✓'){
@@ -54,10 +54,10 @@ async function run(action,values){
 form.addEventListener('submit',async ev=>{
  ev.preventDefault();if(busy||!account.db)return;error('');const values=Object.fromEntries(new FormData(form));
  if(['signup','password'].includes(mode)){const problem=passwordProblem(values.password,values.confirm);if(problem){error(problem);form.elements.confirm.focus();return;}}
- if(mode==='name'||mode==='profile'||mode==='signup'){if(values.name.trim().length<2){error('Choose a display name of 2–30 characters.');return;}}
+ if(mode==='profile'||mode==='signup'){const problem=displayNameProblem(values.name);if(problem){error(problem);form.elements.name.focus();return;}}
  setBusy(true);
- try{if(mode==='profile'){await rpc('forum_set_name',{p_name:values.name.trim()});await refreshAccount();if(account.error)throw Error();await welcome();}else await run(mode,values);}
- catch(err){error(authMessage(err));}finally{setBusy(false);}
+ try{if(mode==='profile'){await rpc('forum_set_name',{p_name:values.name.trim()});await refreshAccount();if(account.error)throw Error();notice('Your profile is ready.');await welcome();}else await run(mode,values);}
+ catch(err){error(mode==='profile'?profileMessage(err):authMessage(err));if(mode==='profile')form.elements.name.focus();}finally{setBusy(false);}
 });
 document.addEventListener('click',async ev=>{
  const link=ev.target.closest('[data-auth-mode]');if(link){if(ev.ctrlKey||ev.metaKey||ev.shiftKey)return;ev.preventDefault();if(busy)return;notice('');if(account.user&&link.dataset.authMode==='login'){await welcome();return;}showMode(link.dataset.authMode);history.replaceState(null,'',loginURL(next,link.dataset.authMode));return;}

@@ -33,6 +33,16 @@ export function passwordProblem(password,confirmation) {
  if(password!==confirmation)return 'The passwords do not match.';
  return null;
 }
+export function displayNameProblem(name) {
+ const length=(name||'').trim().length;
+ return length<2||length>30?'Choose a display name of 2–30 characters.':null;
+}
+export function profileMessage(error) {
+ if(/already in use/i.test(error?.message||''))return 'You’re logged in, but this display name is already taken. Choose another name and try again.';
+ if(/cannot post|restricted/i.test(error?.message||''))return 'This account is restricted from posting. Please contact the moderator.';
+ if(/between 2 and 30/i.test(error?.message||''))return 'Choose a display name of 2–30 characters.';
+ return 'You’re logged in, but we could not save your profile. Your name is still here. Please try again.';
+}
 export function authMessage(error) {
  const code=error?.code||'';
  if(code==='invalid_credentials')return 'The email or password is not correct. If you previously used an email link, choose “Create or reset password” below.';

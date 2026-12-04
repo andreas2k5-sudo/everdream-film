@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
-    "esbuild": "0.27.2"
+    "esbuild": "0.27.2",
+    "jsdom": "31.0.1"
   }
 }
