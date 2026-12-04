@@ -1,8 +1,6 @@
 import {brandLogo} from './social-templates.mjs';
 const paths = {
   youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/>',
-  tiktok: '<path d="M14 3v12.5a4.5 4.5 0 1 1-4-4.47M14 3c1 4 3 6 7 6M14 3h3"/>',
-  x: '<path d="M4 3h5l11 18h-5ZM20 3l-7 9M4 21l7-9"/>',
   discover: '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><circle cx="12" cy="12" r="2"/>',
   films: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4m-11-6 4 3-4 3Z"/>',
   story: '<path d="M3 5c4-2 6-1 9 1 3-2 5-3 9-1v15c-4-2-6-1-9 1-3-2-5-3-9-1Zm9 1v15M6 9h3M6 13h3M15 9h3M15 13h3"/>',

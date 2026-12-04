@@ -31,7 +31,7 @@ function paintMetric(id,metric){
 let busy=false;
 export async function refreshSocials(){
  if(busy||document.hidden)return;busy=true;
- try{const response=await fetch('/api/social?v=6',{signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error();const data=await response.json();
+ try{const response=await fetch('/api/social?v=7',{signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error();const data=await response.json();
   if(!data.metrics||typeof data.metrics!=='object')throw Error();
   lastMetrics=data.metrics;
   for(const [id,url] of Object.entries(data.profiles||{}))updateSocialLink(id,url);
@@ -39,24 +39,4 @@ export async function refreshSocials(){
  }catch{lastMetrics={};for(const id of Object.keys(socialNames))paintMetric(id,{status:'error'});}
  finally{busy=false;}
 }
-function prepareTikTok(){
- const dialog=one('#tiktok-profile-dialog'),slot=one('#tiktok-profile-content');if(!dialog)return;
- dialog.addEventListener('close',()=>slot.replaceChildren());
- document.addEventListener('click',event=>{
-  if(!event.target.closest('[data-tiktok-profile]'))return;
-  const url=socialProfile('tiktok',one('[data-social-action="tiktok"] a')?.href);if(!url)return;
-  const intro=document.createElement('p');intro.textContent='Load TikTok’s official profile to see its follower count, likes and recent videos. This connects your browser to TikTok.';
-  const button=document.createElement('button');button.className='button';button.textContent='Load TikTok profile';
-  const direct=document.createElement('a');direct.href=url;direct.target='_blank';direct.rel='noopener noreferrer';direct.className='text-link';direct.textContent='Open the profile directly on TikTok';
-  const fallback=document.createElement('p');fallback.className='small-note';fallback.textContent='TikTok may be unavailable in some browsers. The profile link always remains available.';
-  slot.replaceChildren(intro,button,fallback,direct);dialog.showModal();
-  button.onclick=()=>{
-   const frame=document.createElement('iframe');frame.title='Official Beyond Hogwarts TikTok profile and statistics';frame.className='tiktok-profile-frame';
-   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');frame.referrerPolicy='strict-origin-when-cross-origin';
-   // Serve the official widget in its own restricted, opaque-origin document.
-   frame.src='/api/tiktok-profile?v=2';
-   button.replaceWith(frame);
-  };
- });
-}
-export function startSocials(){refreshSocials();setInterval(refreshSocials,600000);document.addEventListener('visibilitychange',refreshSocials);prepareTikTok();}
+export function startSocials(){refreshSocials();setInterval(refreshSocials,600000);document.addEventListener('visibilitychange',refreshSocials);}

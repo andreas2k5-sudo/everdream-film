@@ -66,7 +66,7 @@ Public subscriber counts are separate from paid channel memberships. This implem
 
 ## Other socials and films
 
-The owner can edit social profile links in `studio.html`; static fallback links live in `data/site.json`. Unsupported or missing links remain placeholders. Optional counters use their providers' documented access: Instagram requires token, account ID and API version; TikTok requires an access token supporting follower counts; X requires suitable API access. Do not activate a paid X plan without approval.
+The owner can edit the YouTube profile link in `studio.html`; the static fallback lives in `data/site.json`. The automatic subscriber count uses the server-configured channel ID and encrypted API key.
 
 Only verified channel uploads are imported to the server's member film catalogue. Existing films remain available if the API is disconnected. Members cannot invent film IDs to earn achievements.
 
@@ -95,16 +95,10 @@ The support page and badge cabinet were independently reviewed at desktop and 39
 
 ## Follow-page connections (free-only deployment)
 
-The follow page uses unmodified Font Awesome brand glyphs (see `BRAND_ASSETS.md`), exact displayed counts, a YouTube milestone derived from its real count, and responsive channel cards. Missing or failed sources display a dash, never invented zero followers. The browser clears previous values on a failed refresh. The preview's share action shares its current origin.
+YouTube is the only connected social platform. The site uses its official API, public rounded subscriber count, hourly cache, and a milestone derived from that count. Missing or failed responses show a dash, never invented zero subscribers.
 
-Instagram was removed from the website at the owner’s request on 4 December 2026. Cards, links, studio fields and the server adapter are removed; the external account is unchanged.
-- **TikTok:** authorize an approved developer application for `user.info.stats` (and the required basic identity scope). Store `TIKTOK_ACCESS_TOKEN` encrypted and set the matching public profile URL. The adapter reads the documented `/v2/user/info/` response. Access-token expiry/refresh must be handled during account setup; this is not presented as an indefinite working integration before authorization.
-- **X:** API reads are paid under the current provider pricing. `X_PAID_API_ENABLED` defaults off; even a stored bearer token cannot trigger paid reads without this explicit gate. Keep it off for this deployment. A free profile link and dated manual count are supported instead.
+Instagram, TikTok and X were removed at the owner's request on 4 December 2026. Cards, links, logos, studio fields, manual snapshots, provider adapters and the TikTok embed route are removed. Stale stored profile data and old provider environment variables cannot restore them. Both the API cache namespace and browser request version were advanced to v7. External accounts are unchanged.
 
-For an optional manual count, the owner can set `SOCIAL_SNAPSHOTS_JSON` as a Cloudflare environment variable (Text is sufficient: the content is public statistics) and redeploy. It is an object keyed by `tiktok` or `x`; each entry requires `count` (a nonnegative integer), `checkedAt` (an ISO timestamp when the owner actually checked), and `profileUrl` (the actual matching HTTPS profile). Optionally set `approximate: true` when only a rounded count was available. Start with `{}` until real counts are verified. No sample numbers are deployed. Snapshots are labelled with their date and expire after 30 days; future dates and invalid values are rejected. Automatic results take priority; a valid snapshot may remain during a provider outage. YouTube always uses its API rather than a manual snapshot.
-
-Official references checked during implementation:
-- https://developers.tiktok.com/docs/en/tiktok-api-v2-get-user-info
-- https://docs.x.com/x-api/getting-started/pricing
-
-The follow page additionally offers TikTok's official Creator Profile Embed. This shows follower/like statistics inside TikTok's own widget without a developer API token; it does not populate the custom server counter. Visitors first open a modal and explicitly load the third-party profile. The official embed runs in a sandboxed frame without same-origin access to the member session. Its dedicated `/api/tiktok-profile` document has a narrowly scoped policy for the provider script; the main page retains `script-src 'self'`. The parent only permits its own frame endpoint alongside the existing YouTube player. Closing the modal removes the frame. A direct profile link stays available if the provider refuses an embed, the account is ineligible, or a browser blocks it. Documentation: https://developers.tiktok.com/docs/en/embed-creator-profiles
+Official references checked before removal:
+- https://developers.tiktok.com/docs/en/tiktok-api-v2-get-user-info — follower counts require authorized user.info.stats access.
+- https://docs.x.com/x-api/getting-started/pricing — user reads require payment.

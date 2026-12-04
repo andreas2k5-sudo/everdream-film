@@ -1,9 +1,9 @@
-export const socialNames={youtube:'YouTube',tiktok:'TikTok',x:'X'};
-const hosts={youtube:['youtube.com','www.youtube.com'],tiktok:['tiktok.com','www.tiktok.com'],x:['x.com','www.x.com','twitter.com','www.twitter.com']};
+export const socialNames={youtube:'YouTube'};
+const hosts={youtube:['youtube.com','www.youtube.com']};
 export function socialProfile(id,value){
  try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.port||!hosts[id]?.includes(u.hostname))return null;
  const path=u.pathname.replace(/\/$/,'');
- const patterns={youtube:/^\/(?:@[\w.-]+|channel\/UC[\w-]+)$/,tiktok:/^\/@[\w.]{1,24}$/,x:/^\/[a-zA-Z0-9_]{1,15}$/};
+ const patterns={youtube:/^\/(?:@[\w.-]+|channel\/UC[\w-]+)$/};
  if(!patterns[id].test(path))return null;
  return `${u.origin}${path}`;
  }catch{return null;}
@@ -14,11 +14,11 @@ export function profileHandle(id,url){
  return path.startsWith('channel/')?'Beyond Hogwarts':`@${path.replace(/^@/,'')}`;
 }
 export function metricView(metric,linked=false){
- const valid=['connected','snapshot'].includes(metric?.status)&&Number.isSafeInteger(metric.count)&&metric.count>=0;
+ const valid=metric?.status==='connected'&&Number.isSafeInteger(metric.count)&&metric.count>=0;
  const date=Date.parse(metric?.updatedAt);
  if(!valid||!Number.isFinite(date))return {count:'—',note:metric?.status==='error'?'Count temporarily unavailable':linked?'Count not connected yet':'Not connected yet',valid:false};
  const checked=new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
- return {count:new Intl.NumberFormat('en-US').format(metric.count),note:`${metric.status==='snapshot'?'Checked':'Updated'} ${checked}${metric.status==='snapshot'?' · not automatic':''}${metric.approximate?' · rounded by platform':''}`,valid:true};
+ return {count:new Intl.NumberFormat('en-US').format(metric.count),note:`Updated ${checked}${metric.approximate?' · rounded by platform':''}`,valid:true};
 }
 export function subscriberMilestone(count){
  if(!Number.isSafeInteger(count)||count<0)return null;
