@@ -1,7 +1,7 @@
 import {loadRewardQueue} from './rewards.js';
 import {account,ready} from "./account.js";
 import { escapeHTML as e } from "./ui.js";
-import { money, signedCents } from "./funding-model.js";
+import { money, signedCents, youtubeCents } from "./funding-model.js";
 const $ = (s) => document.querySelector(s),
   PAGE = 50;
 let db,
@@ -12,6 +12,7 @@ let db,
   adjustPage = 0,
   auditPage = 0,
   generation = 0;
+let youtubeVersion = 0;
 const environment = () => $("#admin-environment").value;
 const date = (v) =>
   new Date(v).toLocaleString("en-GB", {
@@ -116,7 +117,28 @@ async function showGoal() {
   $("#admin-payments").replaceChildren();
   $("#admin-adjustments").replaceChildren();
   $("#admin-audit").replaceChildren();
-  await Promise.all([loadPayments(), loadAdjustments(), loadAudit()]);
+  await Promise.all([loadPayments(), loadAdjustments(), loadAudit(), loadYoutubeTotal()]);
+}
+async function loadYoutubeTotal() {
+  const seq = generation;
+  const form = $('#youtube-total-form');
+  form.querySelector('button').disabled = true;
+  const {data, error} = await db.from('fund_youtube_totals')
+    .select('amount_minor,estimated,source_note,reported_on,version').eq('goal_id', goalId).maybeSingle();
+  if (seq !== generation) return;
+  if (error) {
+    form.querySelector('.form-status').textContent = 'YouTube income recording is temporarily unavailable.';
+    return;
+  }
+  youtubeVersion = data?.version || 0;
+  delete form.dataset.requestId;
+  form.elements.amount.value = (Number(data?.amount_minor || 0) / 100).toFixed(2);
+  form.elements.estimated.checked = data?.estimated ?? true;
+  form.elements.source_note.value = data?.source_note || '';
+  form.elements.reported_on.value = data?.reported_on || new Date().toISOString().slice(0, 10);
+  form.elements.reported_on.max = new Date().toISOString().slice(0, 10);
+  form.querySelector('button').disabled = false;
+  form.querySelector('.form-status').textContent = '';
 }
 function table(headers, rows) {
   return `<div class="table-scroll"><table><thead><tr>${headers.map((h) => `<th scope="col">${e(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
@@ -202,7 +224,7 @@ async function loadAudit() {
           ["Date", "Change", "Record"],
           data.map(
             (a) =>
-              `<tr><td>${e(date(a.created_at))}</td><td>${e(a.event.replaceAll("_", " "))}</td><td>${e(a.details.oldTitle ? `${a.details.oldTitle} (${money(Number(a.details.oldTargetMinor))}) → ` : "")}${e(a.details.title)} (${money(Number(a.details.targetMinor))})</td></tr>`,
+              `<tr><td>${e(date(a.created_at))}</td><td>${e(a.event.replaceAll("_", " "))}</td><td>${a.event === 'youtube_total_updated' ? `${money(Number(a.details.previousAmountMinor))} → ${money(Number(a.details.amountMinor))}${a.details.input.estimated ? ' · Estimated' : ''}<br>${e(a.details.input.sourceNote)}` : `${e(a.details.oldTitle ? `${a.details.oldTitle} (${money(Number(a.details.oldTargetMinor))}) → ` : "")}${e(a.details.title)} (${money(Number(a.details.targetMinor))})`}</td></tr>`,
           ),
         )
       : auditPage === 0
@@ -263,6 +285,19 @@ $("#adjust-goal").onsubmit = (ev) => {
     });
     ev.target.reset();
     await guarded(() => loadGoals());
+  });
+};
+$('#youtube-total-form').onsubmit = (ev) => {
+  ev.preventDefault();
+  const selectedGoal = goalId, expectedVersion = youtubeVersion;
+  submit(ev.currentTarget, async (f, key) => {
+    await rpc('fund_save_youtube_total', {
+      p_request: key, p_goal: selectedGoal, p_amount: youtubeCents(f.get('amount')),
+      p_currency: 'USD', p_estimated: f.get('estimated') === 'on',
+      p_source_note: f.get('source_note'), p_reported_on: f.get('reported_on'),
+      p_expected_version: expectedVersion,
+    });
+    await guarded(() => loadGoals(selectedGoal));
   });
 };
 $("#refund-payment").onsubmit = (ev) => {

@@ -38,3 +38,13 @@ body[data-page="support.html"] .funding-section{position:relative;margin-top:-55
 .funding-scale{display:flex;justify-content:space-between;gap:15px;font-size:.57rem;letter-spacing:.13em;color:#9ebaa9;margin-top:12px;}.header-social-arrow{width:17px;height:17px;flex-shrink:0;}
 
 .funding-opening{display:block;color:#d4e5cf;font-size:.73rem;margin-top:7px;}.funding-track{animation:meter-ambience 6s ease-in-out infinite;}@keyframes meter-ambience{50%{box-shadow:inset 0 2px 6px #0008,0 0 20px #7fcb9926;}}@media(prefers-reduced-motion:reduce){.funding-track{animation:none;}}
+.funding-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0;padding:20px;border:1px solid #a6c8b13d;background:#06191080;}
+.funding-sources[hidden],.funding-sources [hidden]{display:none;}
+.funding-sources>div{display:grid;gap:6px;min-width:0;}
+.funding-sources span{font-size:.875rem;color:#c4d5cc;}
+.funding-sources strong{font-family:var(--serif);font-size:2rem;color:#e3f2e7;line-height:1.1;}
+.funding-sources small{font-size:.875rem;color:#b1c8b9;line-height:1.5;}
+.funding-estimate-note,.funding-adjustment-row{grid-column:1/-1;}
+.funding-estimate-note{font-size:.875rem;line-height:1.6;margin:0;padding-top:12px;border-top:1px solid #a6c8b126;color:#d9ddbf;}
+.admin-youtube{margin-block:24px;}.admin-youtube form{max-width:680px;}.admin-youtube .check-label{display:flex;align-items:flex-start;gap:10px;}.admin-youtube .check-label input{width:auto;margin-top:5px;flex-shrink:0;}
+@media(max-width:400px){.funding-sources{grid-template-columns:1fr;padding:16px;}}

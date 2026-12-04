@@ -17,7 +17,7 @@ export async function onRequest(context) {
     });
   if (!databaseReady(env))
     return json({ error: "Fundraising temporarily unavailable" }, 503);
-  return cached(context, "episode-funding-v1", async () => {
+  return cached(context, "episode-funding-v2", async () => {
     try {
       const goal = await serverRPC(env, "fund_public_goal");
       if (

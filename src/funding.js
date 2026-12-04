@@ -1,4 +1,4 @@
-import { fundingNumbers, money } from "./funding-model.js";
+import { fundingNumbers, fundingSources, money } from "./funding-model.js";
 const meters = [...document.querySelectorAll("[data-funding]")];
 let last = null,
   busy = false;
@@ -12,6 +12,7 @@ async function refresh() {
     if (!r.ok) throw Error();
     const data = await r.json();
     const n = fundingNumbers(data.goal);
+    const sources = fundingSources(data.goal);
     last = data;
     for (const m of meters) {
       m.querySelector(".funding-goal-title").textContent = data.goal.title;
@@ -26,6 +27,20 @@ async function refresh() {
         `${money(n.raised)} raised of ${money(n.target)}`,
       );
       m.querySelector(".funding-complete").hidden = !n.complete;
+      const breakdown = m.querySelector('.funding-sources');
+      if (breakdown) {
+        breakdown.hidden = !sources;
+        if (sources) {
+          m.querySelector('.funding-kofi-amount').textContent = money(sources.kofiMinor);
+          m.querySelector('.funding-youtube-amount').textContent = money(sources.youtubeMinor);
+          m.querySelector('.funding-youtube-status').textContent = sources.youtubeReportedOn
+            ? `Creator-reported ${sources.youtubeReportedOn}${sources.youtubeEstimated ? ' · Estimated' : ''}`
+            : 'No income recorded yet';
+          m.querySelector('.funding-adjustment-row').hidden = sources.adjustmentMinor === 0;
+          m.querySelector('.funding-adjustment-amount').textContent = money(sources.adjustmentMinor);
+          m.querySelector('.funding-estimate-note').hidden = !(sources.youtubeEstimated && sources.youtubeMinor > 0);
+        }
+      }
       m.classList.toggle("is-funded", n.complete);
       m.classList.remove("is-unavailable");
       // Native progress exposes the exact value; only the decorative fill animates.

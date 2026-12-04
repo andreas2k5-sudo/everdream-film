@@ -24,6 +24,24 @@ export const money = (cents) =>
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(cents / 100);
+export function youtubeCents(value) {
+  if (typeof value !== 'string' || !/^\d{1,8}(\.\d{1,2})?$/.test(value))
+    throw Error('Enter a USD total with up to two decimal places.');
+  const [whole, fraction = ''] = value.split('.');
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!Number.isSafeInteger(cents) || cents > 100000000)
+    throw Error('Enter a total between $0 and $1,000,000.');
+  return cents;
+}
+export function fundingSources(goal) {
+  const s = goal.sources;
+  if (!s) return null; // Compatible with the previous server during deployment.
+  if (![s.kofiMinor, s.adjustmentMinor, s.youtubeMinor].every(Number.isSafeInteger) ||
+      s.kofiMinor < 0 || s.youtubeMinor < 0 || typeof s.youtubeEstimated !== 'boolean' ||
+      s.kofiMinor + s.adjustmentMinor + s.youtubeMinor !== Number(goal.raisedMinor))
+    throw Error('Invalid funding breakdown');
+  return s;
+}
 export function signedCents(value) {
   if (typeof value !== "string" || !/^-?\d{1,8}(\.\d{1,2})?$/.test(value))
     throw Error("Enter a USD amount with up to two decimal places.");

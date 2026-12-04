@@ -79,6 +79,7 @@ test("webhook → durable ledger → public meter; auth, duplicates, currencies,
     await pg.exec(
       await readFile("supabase/migrations/202612020002_support.sql", "utf8"),
     );
+    await pg.exec(await readFile("supabase/migrations/202612040006_youtube_funding.sql", "utf8"));
     await pg.query("insert into auth.users(id) values($1),($2)", [
       owner,
       outsider,
