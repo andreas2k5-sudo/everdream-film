@@ -1,3 +1,4 @@
+import {loadDonationQueue} from './donation-admin.js';
 import {loadRewardQueue} from './rewards.js';
 import {account,ready} from "./account.js";
 import { escapeHTML as e } from "./ui.js";
@@ -73,6 +74,7 @@ async function session() {
     $("#admin-workspace").hidden = false;
     await loadGoals();
     await loadRewardQueue();
+    await loadDonationQueue();
   } catch {
     notice("Creator access could not be checked. Please try again.");
   }

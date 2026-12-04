@@ -1,5 +1,5 @@
 /* The inner pages — a personal chapter in the same illustrated world. */
-.site-header #main-nav {grid-template-columns:repeat(8,minmax(0,1fr));}
+.site-header #main-nav {grid-template-columns:repeat(9,minmax(0,1fr));}
 .site-header #main-nav>a {font-size:1.1rem;gap:8px;}
 .site-header #main-nav small {font-size:.77rem;}
 .header-member {display:flex;align-items:center;gap:10px;font-size:.78rem;letter-spacing:.07em;color:#d0dfd2;white-space:nowrap;min-height:44px;}

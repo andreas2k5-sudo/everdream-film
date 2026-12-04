@@ -3,11 +3,15 @@ export function safeNext(value) {
  try {
   if (!value || /[\\\x00-\x20]/.test(value) || value.startsWith('//')) return '/members';
   const url = new URL(value, 'https://draconia.invalid/');
-  if (url.origin !== 'https://draconia.invalid' || !/^\/(?:members|community|achievements|films|lore|journal|studio|admin|support)(?:\.html)?$/.test(url.pathname)) return '/members';
-  // Only forum navigation needs query parameters. Credentials never survive here.
+  if (url.origin !== 'https://draconia.invalid' || !/^\/(?:members|community|achievements|leaderboards|films|lore|journal|studio|admin|support)(?:\.html)?$/.test(url.pathname)) return '/members';
+  // Keep only recognised navigation parameters. Credentials never survive here.
   const query = new URLSearchParams();
   if (/^\/community/.test(url.pathname)) for (const key of ['thread','category','film']) {
    const v=url.searchParams.get(key); if(v&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)) query.set(key,v);
+  }
+  if (/^\/leaderboards/.test(url.pathname)) {
+   if (['achievements','donations'].includes(url.searchParams.get('board'))) query.set('board',url.searchParams.get('board'));
+   if (['all','month'].includes(url.searchParams.get('period'))) query.set('period',url.searchParams.get('period'));
   }
   return url.pathname+(query.size?'?'+query:'');
  } catch { return '/members'; }

@@ -16,6 +16,8 @@ test('login destinations cannot become external redirects or carry credentials',
  }
  assert.equal(safeNext('/community?thread=1234-abcd&category=theories'),'/community?thread=1234-abcd&category=theories');
  assert.equal(safeNext('achievements.html'),'/achievements.html');
+ assert.equal(safeNext('/leaderboards?board=donations&period=month&token_hash=secret'),'/leaderboards?board=donations&period=month');
+ assert.equal(safeNext('/leaderboards?board=https://evil.example&period=secret'),'/leaderboards');
  assert.equal(loginURL('/admin','forgot'),'/login?mode=forgot&next=%2Fadmin');
 });
 

@@ -1,0 +1,11 @@
+import {escapeHTML as e} from './ui.js';
+import {money} from './funding-model.js';
+const emblems={serpent:'S',moon:'☾',book:'◇',star:'✧',quill:'✎',castle:'♜'};
+export function honoursRows(rows,kind){
+ if(!rows.length)return `<tr><td colspan="4"><div class="honours-empty"><span aria-hidden="true">◇</span><h3>${kind==='donations'?'The first names are still to come.':'Your chapter could begin here.'}</h3><p>${kind==='donations'?'Donations already help the story. Names appear here once a member’s payment is verified and they choose to be listed.':'Earn your first achievement and choose to join the board. Every member starts somewhere.'}</p><a class="text-link" href="${kind==='donations'?'support.html':'achievements.html'}">${kind==='donations'?'Support the next episode':'Find your first achievement'}</a></div></td></tr>`;
+ return rows.map(r=>`<tr${r.self?' class="is-you"':''}><td><span class="rank-number${r.rank<=3?' rank-medal':''}">${Number(r.rank)}</span></td><td><span class="honours-member-name"><span class="rank-emblem" aria-hidden="true">${emblems[r.avatar]||'◇'}</span>${r.id?`<a href="profile.html?member=${encodeURIComponent(r.id)}">${e(r.name)}</a>`:`<span>${e(r.name)}</span>`}${r.self?'<small class="you-label">YOU</small>':''}</span></td><td>${Number(kind==='donations'?r.donations:r.badges)||0}</td><td><strong>${kind==='donations'?money(r.amountMinor):Number(r.points).toLocaleString('en-GB')}</strong></td></tr>`).join('');
+}
+export function donationHistory(claims){
+ const states={requested:'Awaiting verification',approved:'Verified',declined:'Declined',withdrawn:'Withdrawn'};
+ return claims.length?claims.map(c=>`<article class="donation-history-item"><div><strong>${e(states[c.status]||c.status)}</strong>${c.amountMinor!==null?`<span>${money(c.amountMinor)}</span>`:''}</div><p class="donation-reference">${e(c.reference)}</p>${c.note?`<p>${e(c.note)}</p>`:''}${c.status==='approved'&&c.amountMinor===0?'<p>This donation has no remaining balance after refunds.</p>':''}${['requested','approved'].includes(c.status)?`<button class="text-link" type="button" data-withdraw-donation="${e(c.id)}">${c.status==='approved'?'Unlink this donation':'Withdraw request'}</button>`:''}</article>`).join(''):'<p class="small-note">No donation verification requests yet.</p>';
+}
