@@ -5,7 +5,7 @@ export const site = {
   "youtubeChannelId": "UC4wbHaJ_1_BZWuVZWGRxQOg",
   "socials": {
     "youtube": "https://www.youtube.com/@BeyondHogwartsAI1",
-    "instagram": null,
+    "instagram": "https://www.instagram.com/draconiafilms",
     "tiktok": "https://www.tiktok.com/@beyondhogwarts89",
     "x": null
   },

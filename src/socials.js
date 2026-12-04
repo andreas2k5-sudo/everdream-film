@@ -31,7 +31,7 @@ function paintMetric(id,metric){
 let busy=false;
 export async function refreshSocials(){
  if(busy||document.hidden)return;busy=true;
- try{const response=await fetch('/api/social?v=3',{signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error();const data=await response.json();
+ try{const response=await fetch('/api/social?v=4',{signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error();const data=await response.json();
   if(!data.metrics||typeof data.metrics!=='object')throw Error();
   lastMetrics=data.metrics;
   for(const [id,url] of Object.entries(data.profiles||{}))updateSocialLink(id,url);
