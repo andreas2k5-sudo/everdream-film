@@ -12,7 +12,7 @@ test('private supporter requests: ownership review, USD threshold, consent, reus
  async function as(id,role='authenticated'){await pg.exec('reset role');await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[id||'']);await pg.exec(`set role ${role}`);}
  try{
  await pg.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`);
- for(const name of ['202612020001_forum','202612020002_support','202612030003_members','202612030004_supporter_rewards'])await pg.exec(await readFile(`supabase/migrations/${name}.sql`,'utf8'));
+ for(const name of ['202612020001_forum','202612020002_support','202612030003_members','202612030004_supporter_rewards','202612040005_creator_branding'])await pg.exec(await readFile(`supabase/migrations/${name}.sql`,'utf8'));
  await pg.query('insert into auth.users values($1),($2),($3)',[owner,alice,bob]);await pg.query('insert into fund_admins values($1)',[owner]);
  await as(alice);await pg.query("select portal_save_profile('TEST Alice','','moon',false,null)");
  await as(bob);await pg.query("select portal_save_profile('TEST Bob','','book',false,null)");

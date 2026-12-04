@@ -18,7 +18,7 @@ export function metricView(metric,linked=false){
  const date=Date.parse(metric?.updatedAt);
  if(!valid||!Number.isFinite(date))return {count:'—',note:metric?.status==='error'?'Count temporarily unavailable':linked?'Count not connected yet':'Not connected yet',valid:false};
  const checked=new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
- return {count:new Intl.NumberFormat('en-US').format(metric.count),note:`${metric.status==='snapshot'?'Snapshot':'Updated'} ${checked}${metric.approximate?' · rounded by platform':''}`,valid:true};
+ return {count:new Intl.NumberFormat('en-US').format(metric.count),note:`${metric.status==='snapshot'?'Checked':'Updated'} ${checked}${metric.status==='snapshot'?' · not automatic':''}${metric.approximate?' · rounded by platform':''}`,valid:true};
 }
 export function subscriberMilestone(count){
  if(!Number.isSafeInteger(count)||count<0)return null;

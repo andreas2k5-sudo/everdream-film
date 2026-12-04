@@ -5,7 +5,7 @@ export const quiz = {
   {id:'name',prompt:'Which family name does Draconia carry?',options:['Malfoy','Weasley','Granger','Lovegood'],answer:0,explanation:'Her family name is Malfoy. Expectations surrounding that name are central to her story.'},
   {id:'beginning',prompt:'Which film begins Malfoy Origins?',options:['Welcome to Hogwarts','She Was Taught to Hate','The Common Room','Beyond the Castle'],answer:1,explanation:'She Was Taught to Hate is episode one of Malfoy Origins.'},
   {id:'arrival',prompt:'Where does the second Malfoy Origins episode take Draconia?',options:['The Ministry','Diagon Alley','Hogwarts','A different school'],answer:2,explanation:'Episode two is titled Welcome to Hogwarts.'},
-  {id:'creator',prompt:'Which channel creates the Draconia films?',options:['The Daily Prophet','Beyond Hogwarts','The Silver Archive','Castle Stories'],answer:1,explanation:'Draconia is a cinematic fan project by Beyond Hogwarts, created by Andy.'},
+  {id:'creator',prompt:'Which channel creates the Draconia films?',options:['The Daily Prophet','Beyond Hogwarts','The Silver Archive','Castle Stories'],answer:1,explanation:'Draconia is a cinematic fan project by Beyond Hogwarts.'},
   {id:'theme',prompt:'Which tension sits at the heart of Draconia’s story?',options:['Fame versus fortune','A race against time','Family expectations versus her own identity','Two competing careers'],answer:2,explanation:'Her story explores family expectations, belonging and finding a life of her own.'}
  ]
 };

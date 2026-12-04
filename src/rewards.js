@@ -1,7 +1,7 @@
 import {account,ready,rpc} from './account.js';
 import {escapeHTML as e} from './ui.js';
 const $=s=>document.querySelector(s);
-const labels={requested:'Waiting for Andy’s review',approved:'Verified · reward unlocked',delivered:'Your greeting is in the episode',declined:'Request declined',eligibility_lost:'No longer eligible after a refund'};
+const labels={requested:'Waiting for the creator’s review',approved:'Verified · reward unlocked',delivered:'Your greeting is in the episode',declined:'Request declined',eligibility_lost:'No longer eligible after a refund'};
 const date=s=>new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const errorText=err=>err?.message&&err.message.length<220?err.message:'The request could not be saved. Please try again.';
 let revision=0,memberID=null;
@@ -14,7 +14,7 @@ async function loadMyRewards(){
  if(!account.user){$('#reward-access').textContent='Sign in above to manage your private supporter request.';return;}
  if(account.loading)return;
  if(!account.profile){$('#reward-access').textContent='Save your member profile below before requesting your supporter reward.';return;}
- $('#reward-access').textContent='Your payment reference and greeting details are visible only to you and Andy.';
+ $('#reward-access').textContent='Your payment reference and greeting details are visible only to you and the creator.';
  try {
   const {data,error}=await account.db.from('perk_requests').select('id,reference,greeting_name,public_consent,status,creator_note,episode_id,created_at').eq('member_id',memberID).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;if(ticket!==revision)return;
@@ -26,7 +26,7 @@ $('#reward-claim')?.addEventListener('input',ev=>{delete ev.currentTarget.datase
 $('#reward-claim')?.addEventListener('submit',async ev=>{
  ev.preventDefault();const f=ev.currentTarget,b=f.querySelector('button'),s=f.querySelector('.form-status'),owner=account.user?.id;const data=new FormData(f);
  b.disabled=true;s.textContent='Sending your private request…';f.dataset.requestId||=crypto.randomUUID();
- try{await rpc('perk_request',{p_id:f.dataset.requestId,p_reference:data.get('reference'),p_name:data.get('greeting'),p_note:data.get('note'),p_consent:data.has('consent')});if(account.user?.id!==owner)return;f.reset();delete f.dataset.requestId;await loadMyRewards();s.textContent='Request saved. Andy will verify your payment before confirming the reward.';}
+ try{await rpc('perk_request',{p_id:f.dataset.requestId,p_reference:data.get('reference'),p_name:data.get('greeting'),p_note:data.get('note'),p_consent:data.has('consent')});if(account.user?.id!==owner)return;f.reset();delete f.dataset.requestId;await loadMyRewards();s.textContent='Request saved. The creator will verify your payment before confirming the reward.';}
  catch(err){if(account.user?.id===owner)s.textContent=errorText(err);}finally{b.disabled=false;}
 });
 $('#reward-history')?.addEventListener('click',async ev=>{

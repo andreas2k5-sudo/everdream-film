@@ -34,7 +34,7 @@ test('unavailable, stale and invalid counts never become a valid zero or milesto
  assert.equal(metricView({status:'error',count:6110,updatedAt:new Date().toISOString()}).count,'—');
  assert.equal(metricView({status:'connected',count:6110,updatedAt:'bad'}).valid,false);
  const view=metricView({status:'snapshot',count:0,updatedAt:'2026-12-03T12:00:00Z'});
- assert.equal(view.count,'0');assert.match(view.note,/Snapshot/);
+ assert.equal(view.count,'0');assert.match(view.note,/Checked 3 Dec 2026 · not automatic/);
  assert.deepEqual(subscriberMilestone(6110),{target:10000,remaining:3890,percent:61.1});
  assert.equal(subscriberMilestone(10000).target,25000);assert.equal(subscriberMilestone(null),null);
 });

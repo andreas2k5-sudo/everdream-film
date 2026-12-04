@@ -39,7 +39,7 @@
       "id": "artists-mark",
       "name": "Artist’s Mark",
       "title": "Featured Creator",
-      "description": "Have a fan creation selected by Andy.",
+      "description": "Have a fan creation selected by the creator.",
       "icon": "moon"
     }
   ],

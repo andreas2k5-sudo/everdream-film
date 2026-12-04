@@ -78,7 +78,7 @@ The reward is a personal video greeting in the next Draconia episode, plus the b
 
 1. The member creates a profile, then privately submits a Ko-fi reference, chosen name, pronunciation note and explicit permission for a public video greeting. A member can choose the badge alone. Payment names, email addresses and Ko-fi messages are not automatically used or published.
 2. The owner checks the receipt and payment ownership in Ko-fi. A typed reference alone is not proof of ownership. In `admin.html`, enter the verified transaction ID and approve the request. The database validates the amount, currency, live status and that the payment has not been used for another reward request.
-3. Approval awards the badge. Andy manually produces the greeting and includes it in the next episode associated with the support. No automatic video or email is generated.
+3. Approval awards the badge. The creator manually produces the greeting and includes it in the next episode associated with the support. No automatic video or email is generated.
 4. When the episode is released, enter its 11-character YouTube ID and mark the greeting as included. The member can see the status and episode link on their private member page.
 5. The member can withdraw permission before delivery without losing eligibility for the badge. Changes to an already released video require contacting the creator.
 6. Record refunds in the ledger after refunding through the payment provider. Falling below $100 removes eligibility and revokes the badge unless another qualifying support request remains. History and any already released episode link remain preserved. Starting a new funding goal never clears the greeting queue.

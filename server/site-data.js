@@ -5,13 +5,13 @@ export const site = {
   "youtubeChannelId": "UC4wbHaJ_1_BZWuVZWGRxQOg",
   "socials": {
     "youtube": "https://www.youtube.com/@BeyondHogwartsAI1",
-    "instagram": "https://www.instagram.com/beyondhogwartsofficial",
+    "instagram": null,
     "tiktok": "https://www.tiktok.com/@beyondhogwarts89",
     "x": null
   },
   "support": {
     "url": null,
-    "label": "Support Andy's work"
+    "label": "Support the creator's work"
   },
   "discord": null,
   "featuredVideoId": "mSdJRK6xrNc",
