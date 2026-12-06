@@ -287,6 +287,102 @@
       "art": "founding-member",
       "secret": false,
       "position": 23
+    },
+    {
+      "id": "first-frame",
+      "name": "First Exhibition",
+      "title": "Exhibitor",
+      "description": "Publish your first captioned image in the gallery.",
+      "category": "gallery",
+      "points": 10,
+      "target": 1,
+      "art": "artists-mark",
+      "secret": false,
+      "position": 29
+    },
+    {
+      "id": "gallery-audience",
+      "name": "A Crowd at the Frame",
+      "title": "Crowd Favourite",
+      "description": "Receive 10 contest likes across your gallery entries.",
+      "category": "gallery",
+      "points": 25,
+      "target": 10,
+      "art": "artists-mark",
+      "secret": false,
+      "position": 30
+    },
+    {
+      "id": "private-curator",
+      "name": "A Wall of Your Own",
+      "title": "Gallery Curator",
+      "description": "Keep five gallery pictures in your personal collage.",
+      "category": "gallery",
+      "points": 20,
+      "target": 5,
+      "art": "archivist",
+      "secret": false,
+      "position": 31
+    },
+    {
+      "id": "weekly-laureate",
+      "name": "The Silver Laurel",
+      "title": "Gallery Laureate",
+      "description": "Take first place, including a tie, in a completed gallery week.",
+      "category": "gallery",
+      "points": 60,
+      "target": 1,
+      "art": "founding-member",
+      "secret": false,
+      "position": 32
+    },
+    {
+      "id": "daily-debut",
+      "name": "The First Five",
+      "title": "Quiz Apprentice",
+      "description": "Finish your first daily quiz.",
+      "category": "dailyquiz",
+      "points": 10,
+      "target": 1,
+      "art": "first-chapter",
+      "secret": false,
+      "position": 33
+    },
+    {
+      "id": "daily-seven",
+      "name": "Seven Pages Turned",
+      "title": "Castle Scholar",
+      "description": "Finish the daily quiz on seven different days.",
+      "category": "dailyquiz",
+      "points": 30,
+      "target": 7,
+      "art": "archivist",
+      "secret": false,
+      "position": 34
+    },
+    {
+      "id": "daily-perfect",
+      "name": "Five for Five",
+      "title": "Perfect Recall",
+      "description": "Answer all five questions correctly in a daily quiz.",
+      "category": "dailyquiz",
+      "points": 35,
+      "target": 1,
+      "art": "lorekeeper",
+      "secret": false,
+      "position": 35
+    },
+    {
+      "id": "daily-complete",
+      "name": "The Living Encyclopaedia",
+      "title": "Keeper of Five Hundred",
+      "description": "Answer all 500 different questions in the daily quiz.",
+      "category": "dailyquiz",
+      "points": 100,
+      "target": 500,
+      "art": "lorekeeper",
+      "secret": false,
+      "position": 36
     }
   ],
   "avatars": [

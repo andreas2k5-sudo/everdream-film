@@ -1,7 +1,7 @@
 import {imageFields} from '../src/forum-images.js';
 import {boards} from '../src/forum-data.js';
 export function forumContent(crest) {
-return `<section class="forum-hero"><div class="container"><p class="eyebrow">DRACONIA COMMUNITY FORUM</p><h1>The common <em>room.</em></h1><p>The story continues here. Discuss the films, trade theories and find your people.</p><div class="forum-hero-links"><button class="button button-ghost" data-compose>＋ New thread</button><a href="#forum-workspace">Explore the forum</a><a href="privacy.html#rules">Community rules</a></div></div></section>
+return `<section class="forum-hero"><div class="container"><p class="eyebrow">DRACONIA COMMUNITY FORUM</p><h1>The common <em>room.</em></h1><p>The story continues here. Discuss the films, trade theories and find your people.</p><div class="forum-hero-links"><a class="button button-ghost" href="gallery.html">Picture gallery</a><button class="button button-ghost" data-compose>＋ New thread</button><a href="#forum-workspace">Explore the forum</a><a href="privacy.html#rules">Community rules</a></div></div></section>
 <section class="container forum-shell" id="forum-workspace">
 <div class="forum-topline"><nav aria-label="Forum breadcrumb" id="forum-breadcrumb"><a href="community.html" data-home>Forum</a><span>All categories</span></nav><p id="forum-status" role="status">Loading the forum…</p></div>
 <div class="forum-layout-v2"><div class="forum-main">

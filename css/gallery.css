@@ -1,0 +1,51 @@
+.gallery-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(14.5rem,19vw,18rem) 0 clamp(3rem,6vw,6rem);color:#f8f2de;background:#122d25}
+.gallery-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,29,25,.98) 0%,rgba(9,30,26,.88) 35%,rgba(9,30,26,.13) 83%),url("../assets/draconia/castle.webp") center 45%/cover}
+.gallery-hero h1{max-width:13ch;line-height:.98;font-size:clamp(3.35rem,8vw,7.3rem);margin:0 0 1.15rem}
+.gallery-hero h1 em{color:#daca96}
+.gallery-hero p{max-width:33rem;font-size:1.12rem;line-height:1.6;margin:0 0 1.6rem}
+.gallery-page{padding-block:clamp(2.5rem,5vw,5rem)}
+.gallery-page section{scroll-margin-top:6rem}
+.gallery-heading,.gallery-share{display:flex;align-items:end;justify-content:space-between;gap:2rem}
+.gallery-heading h2,.gallery-share h2{margin:0 0 .45rem;font-size:clamp(2rem,4vw,3.8rem);line-height:1.15}
+.gallery-heading p,.gallery-share p{margin:0;max-width:48rem}
+.gallery-page label{display:grid;gap:.45rem;font-weight:600}
+.gallery-page select,.gallery-share input,.gallery-share textarea,.gallery-report input{font:inherit;color:#f5f2e7;border:1px solid #6f8373;border-radius:4px;padding:.65rem .8rem;background:#11251f;max-width:100%}
+.gallery-tabs,.gallery-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.gallery-tabs{border-bottom:1px solid #637469;padding:1.3rem 0 1rem;margin-bottom:1rem}
+.gallery-tabs button,.gallery-actions button,.gallery-report button{font:inherit;color:inherit;background:transparent;border:1px solid #6b8071;padding:.45rem .8rem;cursor:pointer;border-radius:3px}
+.gallery-tabs button[aria-pressed=true],.gallery-actions button[aria-pressed=true]{color:#102a24;background:#e3ddbd;border-color:#e3ddbd}
+.gallery-tabs a,.gallery-actions a{text-decoration:underline;text-underline-offset:.2em}
+.gallery-tabs a{margin-left:auto}
+.gallery-result{border-left:3px solid #cab16d;padding:.7rem 1rem;background:#1a3028}
+.gallery-status{margin:1rem 0}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));gap:1.1rem}
+.gallery-card{border:1px solid #40594b;background:#12271f;min-width:0;display:flex;flex-direction:column;overflow:hidden;border-radius:3px}
+.gallery-picture{width:100%;aspect-ratio:4/3;position:relative;display:grid;place-items:center;overflow:hidden;background:#0b1c17;color:#d6dece;border:0;padding:0;cursor:zoom-in}
+.gallery-picture img{width:100%;height:100%;object-fit:contain;display:block}
+.gallery-picture span{position:absolute;background:#172b23;padding:.35rem}
+.gallery-card-body{padding:1rem;display:flex;flex:1;flex-direction:column;gap:.7rem}
+.gallery-credit{font-size:.87rem;color:#dbcb97}
+.gallery-credit,.gallery-caption{margin:0}
+.gallery-caption{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+.gallery-actions{margin-top:auto;padding-top:.45rem;font-size:.86rem}
+.gallery-actions button:disabled{opacity:.68;cursor:default}
+.gallery-report{font-size:.85rem}
+.gallery-report summary{cursor:pointer;width:fit-content}
+.gallery-report form{display:grid;gap:.5rem;margin:.5rem 0 0}
+.gallery-share{align-items:flex-start;margin:3rem 0;padding:clamp(1rem,3vw,2.4rem);background:#172d25;border:1px solid #475f4c;display:grid;grid-template-columns:1fr 1.2fr}
+.gallery-share a.text-link{display:inline-block;margin-top:1rem}
+.gallery-share form{display:grid;gap:.7rem}
+.gallery-share small{font-weight:400}
+.gallery-share textarea{resize:vertical}
+.gallery-share form .button{justify-self:start}
+#gallery-preview{width:auto;max-width:100%;max-height:12rem}
+#gallery-more{margin-top:1rem}
+.gallery-dialog{max-width:min(90vw,60rem);max-height:90vh;background:#12271f;color:#f5f2e7;border:1px solid #637469;padding:1rem}
+.gallery-dialog::backdrop{background:rgba(0,0,0,.8)}
+.gallery-dialog img{display:block;max-height:65vh;max-width:100%;margin:auto}
+.gallery-dialog form{text-align:right}
+.gallery-page [hidden]{display:none!important}
+@media(min-width:950px){.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.gallery-heading,.gallery-share{display:grid;grid-template-columns:1fr;gap:1rem}.gallery-tabs a{margin-left:0}.gallery-hero::before{background-position:center,65% center}}
+
+@media (max-width:780px){.gallery-hero{padding-block:12rem 3rem}.gallery-page section{scroll-margin-top:10rem}}

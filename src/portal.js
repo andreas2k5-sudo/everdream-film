@@ -55,7 +55,7 @@ async function loadMembers(){
  const earned=new Map((badges||[]).map(b=>[b.badge,b.earned_at]));
  form.elements.badge.innerHTML='<option value="">No featured title</option>'+metadata.achievements.filter(b=>earned.has(b.id)).map(b=>`<option value="${b.id}">${e(b.title)}</option>`).join('');form.elements.badge.value=p?.featured_badge||'';
  for(const [id,when] of earned){const n=$(`[data-badge="${id}"]`);if(n){n.classList.add('earned');n.querySelector('.badge-state').textContent='Earned';n.querySelector('.badge-date').textContent=date(when);}}
- $('#badge-summary').textContent=`${[...earned.keys()].filter(id=>id!=="patron").length} of 28 community marks earned. Explore your points and progress.`;
+ $('#badge-summary').textContent=`${[...earned.keys()].filter(id=>id!=="patron").length} of ${metadata.achievements.length+4} community marks earned. Explore your points and progress.`;
  $('#badges-note').textContent='Open the achievement chronicle for daily points, hidden marks and the leaderboard. Patron of the Story stays separate from your ranking.';
  const link=$('#public-profile-link');link.hidden=!p?.public_profile;link.href=`profile.html?member=${u}`;
  if(account.profile){inboxBefore=new Date().toISOString();const notices=await rpc('portal_inbox');if(gen!==generation||account.user?.id!==u)return;

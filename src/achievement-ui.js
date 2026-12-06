@@ -1,9 +1,9 @@
 import {escapeHTML as e} from './ui.js';
 import {achievementArt} from './achievement-art.js';
-export const categories={all:'All achievements',beginnings:'First steps',collection:'The film collection',community:'The common room',lore:'Lore & knowledge',loyalty:'The daily ritual',secrets:'Hidden discoveries'};
+export const categories={all:'All achievements',beginnings:'First steps',collection:'The film collection',community:'The common room',lore:'Lore & knowledge',gallery:'The picture gallery',dailyquiz:'The daily quiz',loyalty:'The daily ritual',secrets:'Hidden discoveries'};
 export const levels=[{name:'Story Seeker',min:0},{name:'Ember Keeper',min:100},{name:'Silver Wanderer',min:250},{name:'Lore Guardian',min:500},{name:'Castle Chronicler',min:1000},{name:'Draconia Legend',min:2000}];
 export function levelFor(points){let index=levels.findLastIndex(l=>points>=l.min);index=Math.max(0,index);const current=levels[index],next=levels[index+1];return {...current,level:index+1,next,progress:next?Math.max(0,points-current.min):1,max:next?next.min-current.min:1};}
-const actions={beginnings:['members.html','My chapter'],collection:['members.html#collection','My collection'],community:['community.html','The common room'],lore:['lore.html#lore-quiz','Try the lore quiz'],loyalty:['#daily-status','The daily ember']};
+const actions={gallery:['gallery.html','The picture gallery'],dailyquiz:['daily-quiz.html','Play the daily quiz'],beginnings:['members.html','My chapter'],collection:['members.html#collection','My collection'],community:['community.html','The common room'],lore:['lore.html#lore-quiz','Try the lore quiz'],loyalty:['#daily-status','The daily ember']};
 export function achievementCard(a,progress=0,member=false){
  const earned=!!a.earned_at,hidden=a.secret&&!earned,target=a.target||1,current=earned?target:Math.min(target,Math.max(0,progress));
  const action=a.id==='community-choice'?['journal.html','The noticeboard']:actions[a.category];

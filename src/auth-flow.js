@@ -3,7 +3,7 @@ export function safeNext(value) {
  try {
   if (!value || /[\\\x00-\x20]/.test(value) || value.startsWith('//')) return '/members';
   const url = new URL(value, 'https://draconia.invalid/');
-  if (url.origin !== 'https://draconia.invalid' || !/^\/(?:members|community|achievements|leaderboards|films|lore|journal|studio|admin|support)(?:\.html)?$/.test(url.pathname)) return '/members';
+  if (url.origin !== 'https://draconia.invalid' || !/^\/(?:members|community|achievements|leaderboards|films|lore|journal|studio|admin|support|gallery|daily-quiz)(?:\.html)?$/.test(url.pathname)) return '/members';
   // Keep only recognised navigation parameters. Credentials never survive here.
   const query = new URLSearchParams();
   if (/^\/community/.test(url.pathname)) for (const key of ['thread','category','film']) {

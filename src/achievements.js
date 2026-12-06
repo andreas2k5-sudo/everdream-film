@@ -20,7 +20,7 @@ function renderSummary(){
  $('#achievement-member-label').textContent=member?`${account.profile.display_name} · LEVEL ${l.level}`:'YOUR NEXT CHAPTER';
  $('#level-copy').textContent=member?(l.next?`${points} total points · ${l.next.min-points} to ${l.next.name}`:'The highest title. Your story keeps growing.'):'Sign in to earn marks and keep your progress.';
  $('#level-progress').max=l.max;$('#level-progress').value=l.progress;
- $('#total-points').textContent=member?points.toLocaleString('en-GB'):'—';$('#total-earned').textContent=member?`${earned} / 28`:'— / 28';$('#current-streak').textContent=member?summary.streak:'—';
+ $('#total-points').textContent=member?points.toLocaleString('en-GB'):'—';$('#total-earned').textContent=`${member?earned:'—'} / ${catalog.filter(a=>a.category!=='supporter').length}`;$('#current-streak').textContent=member?summary.streak:'—';
  $('#achievement-profile-link').textContent=account.user?'My chapter':'Join free / Sign in';
  $('#daily-status').textContent=member?(summary.checked_in?'Today’s ember is yours. Your 5 points are saved.':'Visit while signed in to collect today’s ember.'):'Your first signed-in visit each day earns 5 points.';
  $('#daily-action').hidden=member;
