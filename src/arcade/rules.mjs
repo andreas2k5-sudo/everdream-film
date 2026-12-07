@@ -1,8 +1,8 @@
 import * as curfew from './curfew.mjs';
-import * as broom from './broom.mjs';
-import * as runes from './runes.mjs';
+import * as hex from './hex.mjs';
+import * as runes from './rune-paint.mjs';
 
-export const games = Object.freeze({curfew, broom, runes});
+export const games = Object.freeze({curfew, hex, runes});
 export const hz = 30;
 export const maxTicks = 3 * 60 * hz;
 export const validGame = id => Object.hasOwn(games,id);
@@ -30,7 +30,7 @@ export function validTape(tape,ticks) {
 }
 
 export function verifyReplay(id,seed,tape,ticks) {
-  if (!validGame(id) || !validTape(tape,ticks)) return null;
+  if (!validGame(id) || id==='runes' || !validTape(tape,ticks)) return null;
   const engine=games[id], state=engine.create(seed);
   let index=0, mask=0;
   for (let frame=0; frame<ticks; frame++) {
@@ -41,8 +41,9 @@ export function verifyReplay(id,seed,tape,ticks) {
   }
   return null;
 }
-export function displayScore(id,score) {
-  if (id==='runes') return Math.round(score).toLocaleString('en-GB')+' pts';
+export function displayScore(id,score,level=0) {
+  if (id==='runes') return level+'/10 · '+(score/1000).toFixed(3)+' s';
+  if (id==='hex') return Math.round(score).toLocaleString('en-GB')+' pts';
   const cs=Math.round(score/10);
   return Math.floor(cs/6000)+':'+String(Math.floor(cs/100)%60).padStart(2,'0')+'.'+String(cs%100).padStart(2,'0');
 }

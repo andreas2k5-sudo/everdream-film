@@ -177,7 +177,7 @@ function pointArch(c,x,y) {
   c.quadraticCurveTo(x+6,y-4,x+6,y-1);c.lineTo(x+6,y+8);c.closePath();c.fillStyle='#192e36';c.fill();c.strokeStyle='#77939a';c.lineWidth=.9;c.stroke();
   c.beginPath();c.moveTo(x,y-8);c.lineTo(x,y+7);c.moveTo(x-5,y+1);c.lineTo(x+5,y+1);c.strokeStyle='#536978';c.stroke();
 }
-function castlePainting(c,s) {
+function castlePainting(c,s,atlas) {
   const random=randomGenerator(s.seed^0xadec);
   const paper=c.createLinearGradient(0,0,800,480);paper.addColorStop(0,'#1b2b30');paper.addColorStop(.52,'#0c191e');paper.addColorStop(1,'#193231');
   c.fillStyle=paper;c.fillRect(0,0,800,480);
@@ -189,6 +189,7 @@ function castlePainting(c,s) {
     const x=LEFT+col*TILE,y=TOP+row*TILE,id=index(col,row);
     if(s.map[id]){
       c.fillStyle=floors[Math.floor(random()*floors.length)];c.fillRect(x,y,TILE,TILE);
+      if(atlas)c.drawImage(atlas,0,cloister(col,row)?256:0,256,256,x,y,TILE,TILE);
       if(cloister(col,row)){
         c.fillStyle='#192d5363';c.fillRect(x,y,TILE,TILE);
         c.strokeStyle='#b4cbe84a';c.lineWidth=1;c.beginPath();
@@ -206,6 +207,7 @@ function castlePainting(c,s) {
       if((col*3+row)%23===2){c.strokeStyle='#9bb49a37';c.lineWidth=.8;c.beginPath();c.arc(x+16,y+16,8,0,Math.PI*2);c.stroke();path(c,[[x+16,y+6],[x+23,y+16],[x+16,y+26],[x+9,y+16]],null,'#9bb49a37',.8);}
     }else{
       c.fillStyle=slabs[Math.floor(random()*slabs.length)];c.fillRect(x,y,TILE,TILE);
+      if(atlas){c.save();c.globalAlpha=.73;c.drawImage(atlas,256,0,256,256,x,y,TILE,TILE);c.restore()}
       c.strokeStyle='#101e23';c.lineWidth=1;c.strokeRect(x+.5,y+.5,TILE-1,TILE-1);
       c.fillStyle='#9eb3a018';c.fillRect(x+2,y+2,TILE-4,1);
       if(walkable(s.map,col,row+1)){
@@ -254,23 +256,24 @@ function castlePainting(c,s) {
     path(c,[[x,y-4],[x+4,y],[x,y+4],[x-4,y]],'#a1a78c');c.fillStyle='#7d927e';c.fillRect(x+(xd<0?-14:5),y,9,1);c.fillRect(x,y+(yd<0?-14:5),1,9);
   }
 }
-function staticArt(c,s) {
-  let surface=ART.get(s);
-  if(!surface){
+function staticArt(c,s,atlas) {
+  const cached=ART.get(s);let surface=cached?.surface;
+  if(!surface||cached.atlas!==atlas){
     const doc=c.canvas?.ownerDocument;
     if(doc) surface=doc.createElement('canvas');else if(typeof OffscreenCanvas!=='undefined') surface=new OffscreenCanvas(800,480);
-    if(!surface){castlePainting(c,s);return;}
+    if(!surface){castlePainting(c,s,atlas);return;}
     surface.width=800;surface.height=480;const paint=surface.getContext('2d');
-    if(!paint){castlePainting(c,s);return;}
-    castlePainting(paint,s);ART.set(s,surface);
+    if(!paint){castlePainting(c,s,atlas);return;}
+    castlePainting(paint,s,atlas);ART.set(s,{surface,atlas});
   }
   c.drawImage(surface,0,0,800,480);
 }
-function drawExit(c,s) {
+function drawExit(c,s,atlas) {
   const goal=centre(s.exit),x=toX(goal.x),y=toY(goal.y),open=s.found===3;
   glow(c,x,y,open?32:22,open?'#89ffcf80':'#82b99d45');
   c.save();c.translate(x,y);
   c.beginPath();c.moveTo(-11,12);c.lineTo(-11,-1);c.quadraticCurveTo(-11,-8,0,-15);c.quadraticCurveTo(11,-8,11,-1);c.lineTo(11,12);c.closePath();c.fillStyle=open?'#184c43':'#203d3d';c.fill();c.strokeStyle=open?'#aaf4ce':'#83bca6';c.lineWidth=2;c.stroke();
+  if(atlas&&!open)c.drawImage(atlas,256,256,256,256,-10,-12,20,23);
   if(open){path(c,[[-6,0],[0,-7],[6,0],[2,0],[2,6],[-2,6],[-2,0]],'#c5ffe1');}
   else {c.strokeStyle='#b4c7b2';c.lineWidth=1.5;c.beginPath();c.arc(0,-1,3.2,Math.PI,0);c.lineTo(3.2,2);c.stroke();c.fillStyle='#b4c7b2';c.fillRect(-4,1,8,6);}
   c.restore();
@@ -315,7 +318,8 @@ function figure(c,x,y,player,angle,moving,tick) {
   c.restore();
 }
 export function draw(c,s,options={}) {
-  c.save();staticArt(c,s);drawExit(c,s);
+  const atlas=options.backdrop?.naturalWidth?options.backdrop:null;
+  c.save();staticArt(c,s,atlas);drawExit(c,s,atlas);
   s.seals.forEach((id,i)=>{if(!(s.found&(1<<i))){const p=centre(id);drawSeal(c,toX(p.x),toY(p.y),i*2,s.tick);}});
   for(const g of s.guards) cone(c,s,g);
   for(const g of s.guards) figure(c,toX(g.x),toY(g.y),false,g.angle,true,s.tick+g.phase*6);

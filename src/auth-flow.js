@@ -6,7 +6,7 @@ export function safeNext(value) {
   if (url.origin !== 'https://draconia.invalid' || !/^\/(?:members|community|achievements|leaderboards|films|lore|journal|studio|admin|support|gallery|daily-quiz|games)(?:\.html)?$/.test(url.pathname)) return '/members';
   // Keep only recognised navigation parameters. Credentials never survive here.
   const query = new URLSearchParams();
-  if (/^\/games/.test(url.pathname) && ['curfew','broom','runes'].includes(url.searchParams.get('game'))) query.set('game',url.searchParams.get('game'));
+  if (/^\/games/.test(url.pathname) && ['curfew','broom','hex','runes'].includes(url.searchParams.get('game'))) query.set('game',url.searchParams.get('game')==='broom'?'hex':url.searchParams.get('game'));
   if (/^\/community/.test(url.pathname)) for (const key of ['thread','category','film']) {
    const v=url.searchParams.get(key); if(v&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)) query.set(key,v);
   }

@@ -22,7 +22,7 @@ async function checkTicket(env,ticket) {
   if (parts.length!==6) return null;
   const [version,game,run,stamp,ghost,mac]=parts;
   const start=Number(stamp);
-  if(version!=='arcade1'||!validGame(game)||!uuid.test(run)||!Number.isSafeInteger(start)||
+  if(version!=='arcade1'||!validGame(game)||game==='runes'||!uuid.test(run)||!Number.isSafeInteger(start)||
     start>Date.now()+1000 || Date.now()-start>maxAge || (ghost!=='-'&&!uuid.test(ghost)) || !/^[a-f0-9]{64}$/.test(mac)) return null;
   const sig=Uint8Array.from(mac.match(/../g),h=>parseInt(h,16));
   const ok=await crypto.subtle.verify('HMAC',await signingKey(env.SUPABASE_SERVICE_ROLE_KEY),sig,encoder.encode(parts.slice(0,5).join('.')));
@@ -42,7 +42,7 @@ export async function onRequest({request,env}) {
   try{
     if(request.method==='GET'){
       const id=url.searchParams.get('game'), ghost=url.searchParams.get('ghost');
-      if(!validGame(id)||(ghost&&(!uuid.test(ghost)||id!=='broom')))return json({error:'Unknown challenge.'},400);
+      if(!validGame(id)||id==='runes'||ghost)return json({error:'Unknown challenge.'},400);
       return json(await openTicket(env,id,ghost));
     }
     if(request.method!=='POST')return json({error:'Use GET or POST.'},405);
@@ -60,7 +60,7 @@ export async function onRequest({request,env}) {
     const member=await profile.json();
     if(!uuid.test(member||''))return json({error:'An active member profile is required.'},403);
     const result=verifyReplay(run.game,run.seed,play.tape,play.ticks);
-    if(!result || (run.game==='runes'&&result.score===0))return json({error:'Complete the challenge successfully to rank.'},422);
+    if(!result || (run.game==='hex'&&result.score===0))return json({error:'Complete the challenge successfully to rank.'},422);
     const saved=await serverRPC(env,'arcade_finish',{p_id:run.run,p_member:member,p_game:run.game,p_period:run.period,p_score:result.score,
       p_metric:result.metric,p_clean:result.clean,p_tape:play.tape,p_ghost:run.ghost,p_start:new Date(run.start).toISOString()});
     return json({...saved,score:result.score,period:run.period});

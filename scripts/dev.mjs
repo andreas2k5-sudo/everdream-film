@@ -23,6 +23,7 @@ const apiNames = new Set([
   "quiz",
   "daily-quiz",
   "arcade",
+  "rune-trial",
   "social",
   "forum-config",
   "support",

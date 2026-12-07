@@ -1,9 +1,9 @@
 import {catalog} from '../src/arcade/catalog.js';
-export const arcadePage=()=>['The Arcade','Play three Draconia games, race your friends and earn marks for your member collection.',`
+export const arcadePage=()=>['The Arcade','Play three Draconia games, challenge your friends and earn marks for your member collection.',`
 <div class="arcade-shell container">
 <section id="arcade-lobby" aria-labelledby="arcade-title">
   <header class="arcade-intro"><p class="eyebrow">DRACONIA GAMES</p><h1 id="arcade-title">The <em>Arcade</em></h1>
-    <p>Outrun the lanterns, race the lake or master the runes. Pick your challenge.</p></header>
+    <p>Slip past the lanterns, shatter an enchanted window or recall ten runes. Pick your challenge.</p></header>
   <div class="arcade-cards">${Object.entries(catalog).map(([id,g])=>`<article class="arcade-card theme-${id}"><a href="games.html?game=${id}" aria-label="Play ${g.name}"><figure><img src="assets/arcade/${id}.webp" width="960" height="640" alt="${g.alt}"></figure><div class="arcade-card-body"><span class="arcade-kind">${g.kind} · ${g.cycle}</span><h2>${g.name}</h2><p>${g.description}</p><span class="arcade-play">Play ${g.name}</span></div></a></article>`).join('')}</div>
   <p class="arcade-footnote">Play as a guest. Log in to keep your best runs, earn achievements and compete on the boards.</p>
 </section>
@@ -17,7 +17,7 @@ export const arcadePage=()=>['The Arcade','Play three Draconia games, race your 
     <div class="arcade-controls" aria-label="Game controls">
       <button type="button" data-mask="8" aria-label="Left">←</button><button type="button" data-mask="1" aria-label="Up">↑</button>
       <button type="button" data-mask="4" aria-label="Down">↓</button><button type="button" data-mask="2" aria-label="Right">→</button></div>
-    <p id="controls-copy"></p><p id="play-status" role="status"></p>
+    <p class="sr-only" id="rune-voice" role="status" aria-live="polite" aria-atomic="true"></p><p id="controls-copy"></p><p id="play-status" role="status"></p>
     <section id="run-result" class="run-result" hidden aria-labelledby="result-title"><h2 id="result-title">Your result</h2><p id="result-value"></p><p id="save-status" role="status"></p><div id="save-actions"></div><button class="arcade-secondary" type="button" id="again">Play again</button></section>
   </div><aside class="trial-side" id="arcade-board"><p class="eyebrow" id="board-cycle"></p><h2>Leaderboard</h2><p id="board-period"></p><p id="self-rank"></p>
     <div id="board-rows" aria-live="polite"></div><div class="board-actions"><button type="button" id="previous" hidden>Previous</button><button type="button" id="next" hidden>Next</button><button type="button" id="refresh-board">Refresh</button></div>
