@@ -117,4 +117,26 @@ test('real migrations, ranks, ties, ghosts, award ownership and all ten arcade a
   await db.exec('set role authenticated');
   await assert.rejects(claim(winner.token,bob),/permission denied/);
   await assert.rejects(open(),/permission denied/);
+  await db.exec('reset role');
+  const extra=randomUUID(),period='2027-01-04';
+  await db.query('insert into auth.users values($1,$2)',[extra,'third@example.test']);
+  await db.query('insert into forum_profiles(id,display_name) values($1,$2)',[extra,'Fixture Third']);
+  for(const [game,top,second,worse] of [
+    ['curfew',[25000,0],[27000,1],[31000,1]],
+    ['hex',[3200,2],[2400,1],[800,0]],
+    ['rune-ladder',[2500,5],[2510,5],[350,4]]
+  ]){
+    const submit=(user,[score,metric])=>val('select arcade_finish($1,$2,$3,$4,$5,$6,false,null,null,clock_timestamp()) v',
+      [randomUUID(),user,game,period,score,metric]);
+    const readBoard=(offset=0)=>val('select arcade_board($1,$2,$3) v',[game,period,offset]);
+    await submit(alice,second);await submit(bob,top);await submit(extra,top);await submit(alice,worse);
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)",[alice]);
+    const board=await readBoard();
+    assert.equal(board.total,3,game);assert.deepEqual(board.rows.map(r=>r.rank),[1,1,3],game);
+    assert.deepEqual([board.mine.rank,board.mine.score,board.mine.level],[3,...second],game);
+    assert.equal(board.ahead.score,top[0],game);assert.equal((await readBoard(20)).mine.rank,3,game);
+    assert.equal((await val('select arcade_board($1,$2,0) v',[game,'2027-01-11'])).mine,null,game);
+    await submit(alice,top);const updated=await readBoard();
+    assert.deepEqual(updated.rows.map(r=>r.rank),[1,1,1],game);assert.equal(updated.mine.rank,1,game);
+  }
 });

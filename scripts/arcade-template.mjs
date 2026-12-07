@@ -19,7 +19,7 @@ export const arcadePage=()=>['The Arcade','Play three Draconia games, challenge 
       <button type="button" data-mask="4" aria-label="Down">↓</button><button type="button" data-mask="2" aria-label="Right">→</button></div>
     <p class="sr-only" id="rune-voice" role="status" aria-live="polite" aria-atomic="true"></p><p id="controls-copy"></p><p id="play-status" role="status"></p>
     <section id="run-result" class="run-result" hidden aria-labelledby="result-title"><h2 id="result-title">Your result</h2><p id="result-value"></p><p id="save-status" role="status"></p><div id="save-actions"></div><button class="arcade-secondary" type="button" id="again">Play again</button></section>
-  </div><aside class="trial-side" id="arcade-board"><p class="eyebrow" id="board-cycle"></p><h2>Leaderboard</h2><p id="board-period"></p><p id="self-rank"></p>
+  </div><aside class="trial-side" id="arcade-board"><p class="eyebrow" id="board-cycle"></p><h2>Leaderboard</h2><p id="board-period"></p><p id="board-rule"></p><p id="self-rank"></p>
     <div id="board-rows" aria-live="polite"></div><div class="board-actions"><button type="button" id="previous" hidden>Previous</button><button type="button" id="next" hidden>Next</button><button type="button" id="refresh-board">Refresh</button></div>
     <div class="arcade-marks"><h3>Game achievements</h3><ul id="game-marks"></ul><a href="achievements.html#achievement-library">Achievement collection</a></div>
   </aside></div>

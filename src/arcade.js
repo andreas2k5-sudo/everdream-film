@@ -16,11 +16,18 @@ function openGame(id) {
   const cover=$('stage-cover'), start=$('start'), pause=$('pause'), resultBox=$('run-result');
   const pad=[...document.querySelectorAll('[data-mask]')];
   let period=challenge(id).period, offset=0, boardRequest=0, run=null, phase='idle', frameId=0;
-  let previousTime=0, lag=0, lastHud='', pending=null, saving=false, board=null;
+  let previousTime=0, lag=0, lastHud='', saving=false, board=null;
   const keys=new Map(), contacts=new Map();
   let pulses=0;
   const isRune=id==='runes';
   const storageKey='draconia-arcade-finish-'+(isRune?'rune-ladder-v2':id);
+  let queue=[];
+  try{
+    const old=JSON.parse(sessionStorage.getItem(storageKey));
+    queue=(Array.isArray(old)?old:[old]).filter(item=>item?.id===id&&typeof item.ticket==='string'&&item.at>Date.now()-30*60*1000);
+  }catch{}
+  let shownTicket=null, receipt=null;
+  const boardGame=isRune?'rune-ladder':id;
   const backdrop=new Image();backdrop.src='assets/arcade/'+({curfew:'curfew-tiles',hex:'hex-field',runes:'rune-field'})[id]+'.webp';
   const rune=isRune?runePlayer({paint:drawRune,hud:value=>text('hud',value),announce:value=>text('rune-voice',value),end:finish}):null;
   if(isRune){
@@ -37,7 +44,7 @@ function openGame(id) {
   const keyBits={ArrowUp:1,KeyW:1,Digit1:1,ArrowRight:2,KeyD:2,Digit2:2,ArrowDown:4,KeyS:4,Digit3:4,ArrowLeft:8,KeyA:8,Digit4:8};
   const text=(key,value)=>{$(key).textContent=value};
   const status=value=>text('play-status',value);
-  let periodObserved=period;
+
   function showPeriod(){
     text('board-cycle',info.cycle);
     text('board-period',(id==='runes'?'Day of ':'Week of ')+new Date(period+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' · UTC');
@@ -48,6 +55,7 @@ function openGame(id) {
   text('objective',info.description);text('controls-copy',info.controls);text('stage-heading',info.name);
   $('stage-art').src='assets/arcade/'+id+'.webp';screen.setAttribute('aria-label',info.name+' game field. '+info.controls);
   showPeriod();text('hud',info.goal);
+  text('board-rule',({curfew:'Fastest escape time wins, including sighting penalties.',hex:'Highest score wins.',runes:'Most runes wins, then fastest total time.'})[id]+' Each player appears once. Equal results share a place.');
   fetch('data/portal.json').then(r=>r.json()).then(data=>{
     const marks=data.achievements.filter(a=>info.badges.includes(a.name));
     $('game-marks').innerHTML=marks.map(a=>'<li><strong>'+escape(a.name)+'</strong><small>'+escape(a.description)+' · '+a.points+' points</small></li>').join('');
@@ -114,33 +122,41 @@ function openGame(id) {
   }
   pause.onclick=pauseGame;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
-  window.addEventListener('blur',()=>{clearInput();pauseGame()});
+  window.addEventListener('blur',clearInput);
   function resume(){
     phase='playing';document.body.classList.add('arcade-playing');cover.hidden=true;pause.hidden=false;start.disabled=false;$('restart').hidden=true;
     $('stage').scrollIntoView({block:'start',behavior:'instant'});
     screen.focus({preventScroll:true});if(isRune){rune.start(run.opened);return}
     previousTime=performance.now();lag=0;draw();frameId=requestAnimationFrame(frame);
   }
-  async function begin(){
+  async function begin(practice=false){
     if(phase==='paused'){resume();return}
     if(phase==='playing'||phase==='loading'||saving)return;
-    phase='loading';start.disabled=true;clearInput();text('stage-heading','Opening challenge…');
+    phase='loading';start.disabled=true;shownTicket=null;receipt=null;resultBox.hidden=true;clearInput();text('stage-heading','Opening challenge…');
     let fresh=challenge(id),ticket=null,opened=null;
-    try{
+    if(!practice)try{
       if(isRune){opened=await runeAction('open');if(!opened?.token)throw Error();fresh=opened;ticket=opened.token}
       else{
         const response=await fetch('/api/arcade?'+new URLSearchParams({game:id}),{cache:'no-store',signal:AbortSignal.timeout(6000)});
         if(response.ok){const data=await response.json();if(data.ticket){fresh=data;ticket=data.ticket}}
       }
     }catch{opened=null}
+    if(!ticket&&!practice){
+      phase='offline';start.disabled=false;start.textContent='Retry ranked run';text('stage-heading','Ranked play is unavailable');
+      const alternate=$('restart');alternate.hidden=false;alternate.textContent='Play practice';
+      status('Try the ranked service again, or play a practice run without a placement.');return;
+    }
+    $('restart').textContent='Start over';
     if(period!==fresh.period){period=fresh.period;offset=0;showPeriod();loadBoard()}
-    run={state:isRune?null:engine.create(fresh.seed),ticket,opened,period:fresh.period,ticks:0,tape:[],last:0};
-    resultBox.hidden=true;status(ticket?(isRune?'Ranked run. Finishing early keeps completed levels.':'Ranked challenge. Pausing switches to practice.'):'Practice run. Ranked service is offline.');
+    run={state:isRune?null:engine.create(fresh.seed),ticket,opened,owner:account.user?.id||null,at:Date.now(),period:fresh.period,ticks:0,tape:[],last:0};
+    resultBox.hidden=true;status(ticket?(isRune?'Ranked run. Finishing early keeps completed levels.':'Ranked challenge. Pausing switches to practice.'):'Practice run. Scores are not ranked.');
     resume();
   }
-  start.onclick=begin;$('again').onclick=begin;
-  $('restart').onclick=()=>{phase='idle';$('restart').hidden=true;begin()};
-  function storePending(value){pending=value;try{if(value)sessionStorage.setItem(storageKey,JSON.stringify(value));else sessionStorage.removeItem(storageKey)}catch{}}
+  start.onclick=()=>begin();$('again').onclick=()=>begin();
+  $('restart').onclick=()=>{const practice=phase==='offline';phase='idle';$('restart').hidden=true;begin(practice)};
+  function persist(){
+    try{if(queue.length)sessionStorage.setItem(storageKey,JSON.stringify(queue));else sessionStorage.removeItem(storageKey)}catch{}
+  }
   function finish(outcome,reason){
     phase='finished';document.body.classList.remove('arcade-playing');clearInput();pause.hidden=true;cover.hidden=false;start.disabled=false;
     const resultTitle=isRune?({complete:'All ten runes mastered',wrong:'The pattern broke',timeout:'Time is up',timing:'Timing could not be verified',connection:'Timing connection lost',stopped:'Run finished'}[reason]||'Run finished'):outcome?'Challenge complete':'Time is up';
@@ -152,38 +168,94 @@ function openGame(id) {
     if(!outcome||(isRune&&outcome.metric===0)||(id==='hex'&&outcome.score===0)){
       text('save-status',isRune?'Complete at least one pattern to rank.':id==='hex'?'Shatter a pane to rank.':'Reach the finish in under three minutes to rank.');return}
     if(!run.ticket){text('save-status','Practice result. Start a fresh run to enter the leaderboard.');return}
-    storePending({id,ticket:run.ticket,ticks:run.ticks,tape:run.tape,score:outcome.score,metric:outcome.metric,at:Date.now(),owner:account.user?.id||null,period:run.period});
+    shownTicket=run.ticket;
+    queue.push({id,ticket:run.ticket,ticks:run.ticks,tape:run.tape,score:outcome.score,metric:outcome.metric,at:run.at,owner:run.owner||account.user?.id||null,period:run.period});
+    persist();
     saveResult();
   }
+  function placement(data){
+    return '#'+data.mine.rank+' of '+data.total+' ranked player'+(data.total===1?'':'s');
+  }
+  function showReceipt(data){
+    if(!receipt||receipt.ticket!==shownTicket||receipt.owner!==account.user?.id)return;
+    const prefix='Run saved. ';
+    let message;
+    if(data?.mine){
+      const best=data.mine, matches=best.score===receipt.score&&(!isRune||best.level===receipt.metric);
+      message='Your place: '+placement(data)+'. '+(matches?'This run matches your best.':'Your earlier best of '+displayScore(id,best.score,best.level)+' sets your place.');
+    }else message='Your placement is currently unavailable.';
+    text('save-status',prefix+message+(receipt.period!==period?' Period starting '+receipt.period+' (UTC).':'')+receipt.awards);
+  }
+  function savePrompt(message,label,action){
+    text('save-status',message);const box=$('save-actions');box.replaceChildren();
+    const link=document.createElement(typeof action==='string'?'a':'button');link.textContent=label;
+    if(typeof action==='string')link.href=action;else{link.type='button';link.onclick=action}
+    box.append(link);
+  }
   async function saveResult(){
-    if(!pending||saving)return;
-    await ready;if(!pending||saving)return;
-    $('save-actions').replaceChildren();resultBox.hidden=false;text('result-value',displayScore(id,pending.score,pending.metric));
-    if(pending.owner&&account.user&&pending.owner!==account.user.id){text('save-status','Log in with the member account that played this run.');return}
-    if(!account.user||!account.profile){
-      text('save-status',account.user?'Choose a display name to save this run.':'Keep this run and earn achievements by logging in within 30 minutes of starting.');
-      const link=document.createElement('a');link.textContent=account.user?'Open My chapter':'Log in and save my run';
-      link.href=account.user?'members.html':loginURL('/games?game='+id);$('save-actions').append(link);return;
+    await ready;if(saving||account.loading||!queue.length)return;
+    const member=account.user?.id;
+    const eligible=queue.filter(item=>!item.owner||item.owner===member);
+    if(!shownTicket&&(phase==='idle'||phase==='finished')&&eligible.length&&resultBox.hidden){
+      const latest=eligible.at(-1);shownTicket=latest.ticket;resultBox.hidden=false;
+      text('result-title','Your last run');text('result-value',displayScore(id,latest.score,latest.metric));
     }
-    saving=true;start.disabled=true;text('save-status',isRune?'Saving your verified time…':'Checking your replay…');
+    const selected=queue.find(item=>item.ticket===shownTicket);
+    if(selected?.owner&&selected.owner!==member){
+      text('save-status','Sign in with the member account that played this run.');$('save-actions').replaceChildren();
+    }
+    if(!eligible.length)return;
+    if(!member||!account.profile){
+      if(selected&&eligible.includes(selected)){
+        if(member)savePrompt('Choose a display name to save your runs.','Open My chapter','members.html');
+        else savePrompt('Log in within 30 minutes of starting to save your ranked runs.','Log in and save my runs',loginURL('/games?game='+id));
+      }
+      return;
+    }
+    saving=true;
+    start.disabled=true;$('again').disabled=true;
+    let saved=false;
     try{
-      const token=(await account.db.auth.getSession()).data.session?.access_token;
-      const response=await fetch(isRune?'/api/rune-trial':'/api/arcade',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},
-        body:JSON.stringify(isRune?{action:'claim',token:pending.ticket}:{ticket:pending.ticket,ticks:pending.ticks,tape:pending.tape}),signal:AbortSignal.timeout(12000)});
-      const value=await response.json();
-      if(!response.ok){if([410,422].includes(response.status))storePending(null);throw Error(value.error||'Try saving again.')}
-      period=pending.period;showPeriod();storePending(null);
-      text('save-status','Saved to the leaderboard.'+(value.earned?.length?' Achievement unlocked: '+value.earned.join(' · ')+'.':''));
-      offset=0;await loadBoard();
-    }catch(err){
-      text('save-status',err.message||'Your run could not be saved.');
-      if(pending){const retry=document.createElement('button');retry.type='button';retry.textContent='Retry saving';retry.onclick=saveResult;$('save-actions').append(retry)}
-    }finally{saving=false;start.disabled=false}
+      const session=(await account.db.auth.getSession()).data.session;
+      if(session?.user?.id!==member||account.user?.id!==member)throw Error('Sign in again to save your runs.');
+      for(const item of eligible){
+        if(account.user?.id!==member)break;
+        if(!item.owner){item.owner=member;persist()}
+        if(item.ticket===shownTicket){$('save-actions').replaceChildren();text('save-status','Saving your ranked run…')}
+        const response=await fetch(isRune?'/api/rune-trial':'/api/arcade',{method:'POST',
+          headers:{'content-type':'application/json',authorization:'Bearer '+session.access_token},
+          body:JSON.stringify(isRune?{action:'claim',token:item.ticket}:{ticket:item.ticket,ticks:item.ticks,tape:item.tape}),
+          signal:AbortSignal.timeout(12000)});
+        const value=await response.json();
+        if(!response.ok&&![410,422].includes(response.status))throw Error(value.error||'Your runs are waiting to be saved.');
+        if(response.ok&&!value.saved)throw Error('Save confirmation unavailable. Please retry.');
+        queue=queue.filter(other=>other.ticket!==item.ticket);persist();
+        if(response.ok)saved=true;
+        if(item.ticket!==shownTicket||account.user?.id!==member)continue;
+        if(!response.ok){text('save-status',value.error||'This run could not be ranked.');continue}
+        receipt={...item,score:value.score??item.score,metric:value.level??item.metric,period:value.period||item.period,
+          awards:value.earned?.length?' Achievement unlocked: '+value.earned.join(' · ')+'.':''};
+        text('result-value',displayScore(id,receipt.score,receipt.metric));text('save-status','Run saved. Checking your placement…');
+      }
+    }catch(error){
+      if(account.user?.id===member&&selected&&queue.includes(selected))savePrompt(error.message||'Your runs are waiting to be saved.','Retry saving',saveResult);
+    }finally{
+      if(saved&&account.user?.id===member){
+        offset=0;await refreshBoard();
+        if(receipt&&receipt.period!==period){
+          const finished=receipt;
+          try{const data=await rpc('arcade_board',{p_game:boardGame,p_period:finished.period,p_offset:0});if(receipt===finished)showReceipt(data)}
+          catch{if(receipt===finished)showReceipt(null)}
+        }
+      }
+      saving=false;start.disabled=phase==='loading';$('again').disabled=false;
+      if(account.user?.id!==member)saveResult();
+    }
   }
   async function loadBoard(){
     const version=++boardRequest;await ready;if(version!==boardRequest)return;
     try{
-      const data=await rpc('arcade_board',{p_game:isRune?'rune-ladder':id,p_period:period,p_offset:offset});
+      const data=await rpc('arcade_board',{p_game:boardGame,p_period:period,p_offset:offset});
       if(version!==boardRequest)return;
       board=data;const box=$('board-rows');box.replaceChildren();
       if(!board.rows.length){box.textContent='No ranked finishes yet. Set the first score.'}
@@ -195,12 +267,40 @@ function openGame(id) {
         box.append(line);
       }
       $('previous').hidden=offset===0;$('next').hidden=offset+20>=board.total;
-      text('self-rank',board.mine?'Your best: '+displayScore(id,board.mine.score,board.mine.level)+' · #'+board.mine.rank+(board.ahead?' · Next: '+board.ahead.name+' ('+displayScore(id,board.ahead.score,board.ahead.level)+')':' · Joint or outright leader'):'');
-    }catch{if(version!==boardRequest)return;text('board-rows','Rankings are temporarily unavailable. You can still play.');text('self-rank','');$('previous').hidden=true;$('next').hidden=true}
+      const cycle=isRune?'today':'this week';
+      text('self-rank',board.mine?'Your place: '+placement(board)+' · Best: '+displayScore(id,board.mine.score,board.mine.level):
+        account.user?'You have no ranked result '+cycle+'.':'Log in to see your place.');
+      if(receipt?.period===period)showReceipt(board);
+    }catch{if(version!==boardRequest)return;if(receipt?.period===period)showReceipt(null);text('board-rows','Rankings are temporarily unavailable. You can still play.');text('self-rank','');$('previous').hidden=true;$('next').hidden=true}
   }
-  $('previous').onclick=()=>{offset=Math.max(0,offset-20);loadBoard()};$('next').onclick=()=>{offset+=20;loadBoard()};$('refresh-board').onclick=()=>{
-    const now=challenge(id).period;if(now!==periodObserved){period=now;periodObserved=now;offset=0;showPeriod()}loadBoard()};
-  loadBoard();let previousAccount;
-  document.addEventListener('draconia-account',()=>{if(account.loading||previousAccount===account.user?.id)return;previousAccount=account.user?.id;loadBoard();if(pending)saveResult()});
-  try{const item=JSON.parse(sessionStorage.getItem(storageKey));if(item?.id===id&&item.at>Date.now()-30*60*1000){pending=item;saveResult()}else storePending(null)}catch{}
+  function refreshBoard(){
+    const now=challenge(id).period;if(now!==period){
+      const prior=period;period=now;
+      if(receipt?.period===prior&&board?.mine)showReceipt(board);
+      offset=0;showPeriod();
+    }
+    return loadBoard();
+  }
+  $('previous').onclick=()=>{offset=Math.max(0,offset-20);loadBoard()};
+  $('next').onclick=()=>{offset+=20;loadBoard()};$('refresh-board').onclick=refreshBoard;
+  let refreshTimer;
+  function onReturn(){
+    if(document.hidden)return;
+    clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{refreshBoard();saveResult()},100);
+  }
+  window.addEventListener('focus',onReturn);document.addEventListener('visibilitychange',onReturn);
+  window.setInterval(()=>{if(!document.hidden&&phase!=='playing')refreshBoard()},60000);
+  let previousMember,previousProfile;
+  document.addEventListener('draconia-account',()=>{
+    const member=account.user?.id,profile=Boolean(account.profile);
+    if(account.loading||(previousMember===member&&previousProfile===profile))return;
+    if(previousMember!==member){
+      offset=0;board=null;text('self-rank','');$('board-rows').replaceChildren();
+      const owner=receipt?.owner||queue.find(item=>item.ticket===shownTicket)?.owner;
+      if(owner&&owner!==member){receipt=null;shownTicket=null;resultBox.hidden=true}
+    }
+    previousMember=member;previousProfile=profile;
+    refreshBoard();saveResult();
+  });
+  persist();refreshBoard();saveResult();
 }
