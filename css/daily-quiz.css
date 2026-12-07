@@ -27,3 +27,7 @@
   .daily-quiz-layout { grid-template-columns: 1fr; }
   .daily-quiz-hero { padding-block: 12rem 2rem; }
 }
+
+.daily-quiz-gain{color:#d5e6bf;font-weight:600}.daily-quiz-review .daily-quiz-explanation{border-left:2px solid #718a72;padding-left:.8rem;margin-top:.7rem}
+
+.daily-quiz-question,#daily-quiz-status{scroll-margin-top:15rem}@media(max-width:780px){.daily-quiz-question,#daily-quiz-status{scroll-margin-top:10rem}}

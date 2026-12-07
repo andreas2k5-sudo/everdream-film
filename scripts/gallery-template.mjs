@@ -1,10 +1,11 @@
 export const galleryPage = () => [
   'Community gallery',
   'Share your Draconia artwork, vote for the picture of the week and curate your own private collage.',
-  `<section class="gallery-hero"><div class="container">
+  `<section class="gallery-hero"><div class="container gallery-hero-layout"><div>
     <h1>The picture <em>gallery.</em></h1>
     <p>A drawing, a costume, a world built by hand. Share your image and the story behind it, then vote for this week’s community favourite.</p>
     <div class="button-row"><a href="#gallery-wall" class="button">Explore this week</a><a href="#share-picture" class="button button-ghost">Share a picture</a></div>
+    </div><section id="gallery-result" class="gallery-result" aria-label="Weekly gallery standings" hidden></section>
   </div></section>
   <div class="gallery-page container" id="gallery-app">
     <section id="gallery-wall" aria-labelledby="gallery-wall-title">
@@ -12,7 +13,10 @@ export const galleryPage = () => [
         <label id="gallery-week-label">Exhibition week<select id="gallery-week"><option value="">This week</option></select></label>
       </div>
       <nav class="gallery-tabs" aria-label="Gallery collections"><button type="button" data-collection="wall" aria-pressed="true">Weekly entries</button><button type="button" data-collection="collage" aria-pressed="false">My collage</button><a href="#daily-plates">Daily collection</a></nav>
-      <div id="gallery-result" class="gallery-result" hidden></div>
+      <section id="gallery-folders" class="gallery-folders" aria-label="Your private folders" hidden></section>
+      <p id="gallery-folder-status" role="status" hidden></p>
+      <div id="gallery-linked" hidden></div>
+      <p id="gallery-intent" role="status" hidden></p>
       <p class="gallery-status" id="gallery-status" role="status">Opening the gallery…</p>
       <div class="gallery-grid" id="gallery-grid"></div>
       <details id="gallery-review" hidden><summary>Moderate daily entry reports</summary><div id="gallery-review-list"></div><a class="text-link" href="community.html">Review member picture reports in the forum</a></details>
@@ -24,11 +28,13 @@ export const galleryPage = () => [
       <form id="gallery-form" hidden>
         <label>Picture<input name="picture" type="file" accept="image/jpeg,image/png,image/webp" required></label>
         <small>JPG, PNG or WebP, up to 10 MB.</small>
-        <img id="gallery-preview" alt="Your selected picture" hidden>
         <label>Caption<textarea name="caption" rows="3" minlength="10" maxlength="1200" placeholder="Tell us what went into this picture…" required></textarea></label>
         <label>Image description <small>(optional)</small><input name="alt" maxlength="160" placeholder="Describe what someone would see"></label>
+        <figure class="gallery-post-preview" id="gallery-post-preview" hidden><figcaption>Post preview</figcaption><div>
+          <img id="gallery-preview" alt="" hidden><p id="gallery-preview-credit" class="gallery-credit"></p><p id="gallery-preview-caption" class="gallery-caption"></p>
+        </div></figure>
         <button type="submit" class="button">Publish picture</button>
-      </form><p id="gallery-form-status" role="status"></p></div>
+      </form><div id="gallery-upload-progress" hidden><progress id="gallery-upload-meter" max="4" value="0" aria-label="Picture publication progress"></progress></div><p id="gallery-form-status" role="status"></p></div>
     </section>
     <section id="daily-plates" aria-label="Daily collection"></section>
     <dialog id="gallery-dialog" class="gallery-dialog" aria-label="Enlarged gallery picture"><form method="dialog"><button class="button button-ghost">Close</button></form><p role="status"></p><img alt=""></dialog>

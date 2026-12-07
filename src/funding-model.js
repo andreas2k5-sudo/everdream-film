@@ -53,3 +53,11 @@ export function signedCents(value) {
     throw Error("Enter a non-zero amount up to $1,000,000.");
   return result;
 }
+
+export const usdLabel = cents => money(cents).replace('$','') + ' USD';
+export function fundingEquation(sources) {
+  const parts = [usdLabel(sources.kofiMinor)+' from Ko-fi', (sources.youtubeEstimated && sources.youtubeMinor>0?'about ':'')+usdLabel(sources.youtubeMinor)+' from YouTube memberships'];
+  let text = parts.join(' + ');
+  if (sources.adjustmentMinor) text += (sources.adjustmentMinor<0?' − ':' + ')+usdLabel(Math.abs(sources.adjustmentMinor))+' in adjustments';
+  return text;
+}

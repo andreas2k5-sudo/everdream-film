@@ -12,7 +12,8 @@ export const site = {
   },
   "discord": null,
   "featuredVideoId": "mSdJRK6xrNc",
-  "firstEpisodeId": "DrXwW86dpkw"
+  "firstEpisodeId": "DrXwW86dpkw",
+  "nextPremiere": null
 };
 export const catalog = {
   "channelId": "UC4wbHaJ_1_BZWuVZWGRxQOg",

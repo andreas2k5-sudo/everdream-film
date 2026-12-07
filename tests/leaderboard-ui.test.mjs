@@ -49,3 +49,18 @@ test('member pagination appends new rows and ignores an old page after switching
  doc.querySelector('#honours-refresh').click();await settle();let finish;f.rpc=(name,args)=>name==='portal_leaderboard_page'&&args.p_offset?new Promise(r=>finish=r):original(name,args);
  doc.querySelector('#honours-more').click();doc.querySelector('[data-board=donations]').click();await settle();finish({...board,rows:[{rank:2,name:'Stale member',points:0,badges:0}]});await settle();assert.doesNotMatch(doc.querySelector('#honours-rows').textContent,/Stale member/);assert.match(doc.querySelector('#honours-rows').textContent,/Supporter/);
 });
+test('personal neighbours stay independent of loaded pages, change with periods and vanish for private supporters',async t=>{
+ const {doc,w,f}=await fixture(t,true);const original=f.rpc;
+ const neighbors=rank=>[{name:'Above',rank,position:50,points:20},{name:'Reader',rank,position:51,points:20,self:true},{name:'Below',rank:rank+1,position:52,points:10}];
+ f.rpc=(name,args)=>name==='portal_leaderboard_page'?Promise.resolve({...board,total:120,my_rank:args.p_period==='month'?3:7,neighbors:neighbors(args.p_period==='month'?3:7),has_more:!args.p_offset}):original(name,args);
+ doc.querySelector('#honours-refresh').click();await settle();const panel=doc.querySelector('#honours-rank-neighborhood');
+ assert.equal(panel.hidden,false);assert.match(panel.textContent,/rank: #7/);assert.match(panel.textContent,/Listed 51 of 120/);
+ doc.querySelector('#honours-more').click();await settle();assert.match(panel.textContent,/Listed just above · tied/);assert.match(panel.textContent,/Reader/);
+ doc.querySelector('[data-period=month]').click();await settle();assert.match(panel.textContent,/rank: #3/);
+ doc.querySelector('[data-board=donations]').click();await settle();assert.equal(panel.hidden,true);assert.equal(panel.textContent,'');
+ let finish;f.rpc=(name,args)=>name==='donation_leaderboard'?new Promise(r=>finish=r):original(name,args);
+ doc.querySelector('#honours-refresh').click();await settle();f.account.user=null;f.account.profile=null;
+ const pending=finish;f.rpc=(name,args)=>name==='donation_leaderboard'?Promise.resolve({...support,neighbors:[]}):original(name,args);
+ doc.dispatchEvent(new w.Event('draconia-account'));await settle();pending({...support,neighbors:[{self:true,rank:1,position:1,name:'STALE PRIVATE SUPPORT',amountMinor:500}]});await settle();
+ assert.equal(panel.hidden,true);assert.doesNotMatch(doc.body.textContent,/STALE PRIVATE SUPPORT/);
+});

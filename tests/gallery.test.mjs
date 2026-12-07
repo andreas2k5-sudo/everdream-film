@@ -75,8 +75,41 @@ test('members and creator editions compete in the same weekly gallery, with priv
   assert.deepEqual(archive.recap.leaders.map(r=>r.name).sort(),['Alice','Beyond Hogwarts']);
   await as(Bob);await assert.rejects(react(picture,'like',false),/closed/);await react(picture,'save',true);assert.equal((await feed(null,true)).rows.length,2);
   await as(null,'service_role');assert.equal((await val('select public.gallery_metrics($1) v',[Alice])).gallery_wins,1);
+  // Upgrade a live gallery containing old bookmarks. Exercise RPCs under actual Postgres roles.
+  await db.exec('reset role');
+  await db.exec(await readFile('supabase/migrations/202612070016_gallery_improvements.sql','utf8'));
+  const library=(folder=null,unfiled=false)=>val('select public.gallery_collection($1,$2) v',[folder,unfiled]);
+  const change=(action,folder=null,name=null,id=null)=>val('select public.gallery_folder_change($1,$2,$3,$4) v',[action,folder,name,id]);
+  const arrange=(id,action,folder=null)=>val('select public.gallery_arrange($1,$2,$3) v',[id,action,folder]);
+  await as(Bob);assert.equal((await library(null,true)).totals.unfiled,2);
+  const a=await change('create',null,'Courtyards'),b=await change('create',null,'Characters');
+  await change('up',b);assert.deepEqual((await library()).folders.map(f=>f.id),[b,a]);
+  await change('rename',b,'Portraits');await assert.rejects(change('create',null,'PORTRAITS'),/already/);
+  await arrange(picture,'move',a);await arrange(edition.id,'move',a);
+  assert.deepEqual((await library(a)).rows.map(r=>r.id),[edition.id,picture]);
+  await arrange(picture,'up');assert.deepEqual((await library(a)).rows.map(r=>r.id),[picture,edition.id]);
+  await change('cover',a,null,edition.id);assert.equal((await library(a)).folders.find(f=>f.id===a).cover.id,edition.id);
+  await as(Cleo);assert.deepEqual((await library()).folders,[]);await assert.rejects(library(a),/unavailable/);
+  await assert.rejects(change('rename',a,'Foreign folder'),/unavailable/);await assert.rejects(db.exec('select * from public.gallery_folders'),/permission denied/);
+  await as(null,'anon');await assert.rejects(library(),/permission denied/);
+  const publicCard=await val('select public.gallery_picture($1) v',[picture]);assert.equal(publicCard.week,previous);assert.equal(publicCard.saved,false);assert.equal(publicCard.folder_id,undefined);
+  await as(Moderator);await db.query("select public.gallery_moderate($1,'hide')",[edition.id]);
+  assert.equal(await val('select public.gallery_picture($1) v',[edition.id]),null);
+  await as(Bob);assert.equal((await library(a)).folders.find(f=>f.id===a).cover.id,picture);
+  await as(Moderator);await db.query("select public.gallery_moderate($1,'restore')",[edition.id]);
+  await as(Bob);await arrange(edition.id,'move',b);assert.equal((await library(a)).folders.find(f=>f.id===a).cover.id,picture);
+  await change('delete',b);assert.deepEqual((await library(null,true)).rows.map(r=>r.id),[edition.id]);
   await db.exec('reset role');await db.query('delete from auth.users where id=$1',[Bob]);
   await as(null,'anon');assert.equal((await feed(previous)).recap.likes,2);assert.equal((await feed(previous)).recap.leaders.length,2);
+  await db.exec('reset role');
+  await db.query(`insert into public.gallery_editions(day,publication_date,title,caption,alt,path) select n,$1::date-n,'Tower '||n,'A drawing of the tower.','Stone tower','assets/chronicle/day-'||lpad(n::text,3,'0')||'.webp' from generate_series(3,29) n`,[previous]);
+  await db.query('insert into public.gallery_entries(official_day,week) select n,$1::date from generate_series(3,29) n',[previous]);
+  await db.query('insert into public.gallery_likes(topic_id,member_id) select topic_id,$1 from gallery_entries where official_day>=3',[Cleo]);
+  await as(null,'anon');const longWeek=await feed(previous);
+  assert.equal(longWeek.rows.length,24);assert.equal(longWeek.recap.leaders.length,29);
+  assert(longWeek.recap.closes_at);assert(longWeek.recap.leaders.every(i=>i.path&&i.alt&&i.width));
+  const later=longWeek.recap.leaders.find(l=>!longWeek.rows.some(r=>r.id===l.id));
+  assert.equal((await val('select public.gallery_picture($1) v',[later.id])).id,later.id);
  }finally{await db.close();}
 });
 
@@ -100,6 +133,7 @@ test('gallery controller renders trusted daily pictures, signs member images and
       if(args.p_action==='like'){row.liked=args.p_active;row.likes=args.p_active?1:0;}else row.saved=args.p_active;
       return;
     }
+    if(name==='gallery_collection')return {current_week:base.week,totals:{all:1,unfiled:1},folders:[],rows:items.filter(i=>i.saved),has_more:false};
     assert.equal(name,'gallery_feed');
     return {current_week:base.week,week:base.week,weeks:[base.week],rows:args.p_collage?items.filter(i=>i.saved):items,moderator:false,has_more:false,recap:{closed:false,leaders:[],entries:2,likes:0}};
   }};

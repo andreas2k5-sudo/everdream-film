@@ -8,10 +8,10 @@ import {authPage} from '../scripts/auth-template.mjs';
 
 // Run the actual page controller and generated form. Profile RPCs use the real
 // migration, so the duplicate-name regression crosses UI and database boundaries.
-const compiled=await build({entryPoints:['src/auth.js'],bundle:true,write:false,format:'esm',plugins:[{
+const compiled=await build({entryPoints:['src/auth.js'],bundle:true,write:false,format:'esm',define:{'location.replace':'fixture.navigate'},plugins:[{
  name:'account-fixture',setup(b){b.onResolve({filter:/^\.\/account\.js$/},()=>({path:'account-fixture',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`const f=globalThis.fixture;export const account=f.account,ready=Promise.resolve(),refreshAccount=f.refreshAccount,rpc=f.rpc,signOut=f.signOut;`}));}
 }]});
-async function fixture(t,{link=null,initialUser=false}={}){
+async function fixture(t,{link=null,initialUser=false,next='/community'}={}){
  const pg=new PGlite();t.after(()=>pg.close());
  await pg.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`);
  await pg.exec(await readFile('supabase/migrations/202612020001_forum.sql','utf8'));
@@ -19,10 +19,10 @@ async function fixture(t,{link=null,initialUser=false}={}){
  await pg.query('insert into auth.users values($1),($2)',[owner,id]);
  await pg.query('insert into forum_profiles(id,display_name) values($1,$2)',[owner,'Beyond Hogwarts']);
  await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await pg.exec('set role authenticated');
- const dom=new JSDOM(authPage()[2],{url:'https://draconia.example/login?next=%2Fcommunity',runScripts:'outside-only'});t.after(()=>dom.window.close());
+ const dom=new JSDOM(authPage()[2],{url:'https://draconia.example/login?next='+encodeURIComponent(next),runScripts:'outside-only'});t.after(()=>dom.window.close());
  const w=dom.window,doc=w.document,user={id,email:'test@example.test',user_metadata:{display_name:'Beyond Hogwarts'}};
  const account={user:initialUser?user:null,profile:null,error:null,loading:false,recovery:false,link,db:{auth:{}}};let calls=[];
- const f={account,async rpc(name,args){assert.equal(name,'forum_set_name');await pg.query('select public.forum_set_name($1)',[args.p_name]);},async refreshAccount(){if(account.user)account.profile=(await pg.query('select display_name from forum_profiles where id=$1',[id])).rows[0]||null;},async signOut(){account.user=null;account.profile=null;account.recovery=false;}};
+ const f={account,navigate:target=>calls.push(['resume',target]),async rpc(name,args){assert.equal(name,'forum_set_name');await pg.query('select public.forum_set_name($1)',[args.p_name]);},async refreshAccount(){if(account.user)account.profile=(await pg.query('select display_name from forum_profiles where id=$1',[id])).rows[0]||null;},async signOut(){account.user=null;account.profile=null;account.recovery=false;}};
  account.db.auth.signInWithPassword=async values=>{calls.push(['login',values.email]);account.user=user;return {data:{user,session:{}}};};
  account.db.auth.signUp=async values=>{calls.push(['signup',values.email]);return {data:{user,session:null}};};
  account.db.auth.verifyOtp=async()=>{calls.push(['verify']);account.user=user;return {data:{user,session:{}}};};
@@ -70,4 +70,13 @@ test('registration shows inbox instructions; recovery asks for password before p
  await recovery.submit({password:'a-new-test-password',confirm:'a-new-test-password'});
  assert.equal(recovery.account.recovery,false);assert.deepEqual(recovery.calls,[['verify'],['password']]);
  assert.match(recovery.doc.querySelector('#auth-step').textContent,/LOGGED IN/);
+});
+
+test('signing in from an exact picture resumes that action after profile setup',async t=>{
+ const next='/gallery?week=2026-12-07&picture=10000000-0000-0000-0000-000000000022&intent=like';
+ const f=await fixture(t,{next});
+ await f.submit({email:'test@example.test',password:'test-password-only'});
+ assert.equal(f.calls.some(([event])=>event==='resume'),false);
+ await f.submit({name:'Gallery reader'});
+ assert.deepEqual(f.calls.at(-1),['resume',next]);
 });

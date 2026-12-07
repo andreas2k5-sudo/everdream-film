@@ -1,8 +1,23 @@
 import {account,ready,refreshAccount,rpc,signOut} from './account.js';
-import {safeNext,loginURL,authRequest,authMessage,passwordProblem,displayNameProblem,profileMessage} from './auth-flow.js';
+import {safeNext,isActionDestination,loginURL,authRequest,authMessage,passwordProblem,displayNameProblem,profileMessage} from './auth-flow.js';
 import {escapeHTML as e} from './ui.js';
 const $=s=>document.querySelector(s),form=$('#auth-form'),params=new URLSearchParams(location.search);
-const next=safeNext(params.get('next'));
+let next=safeNext(params.get('next'));
+const pendingKey='draconia-return-after-email';
+function rememberEmailDestination() {
+ try {
+  if(isActionDestination(next)) localStorage.setItem(pendingKey,JSON.stringify({next,expires:Date.now()+3600000}));
+  else localStorage.removeItem(pendingKey);
+ }catch{}
+}
+function recoverEmailDestination() {
+ if(params.has('next'))return;
+ try {
+  const saved=JSON.parse(localStorage.getItem(pendingKey));
+  if(saved?.expires>Date.now() && isActionDestination(saved.next))next=safeNext(saved.next);
+ }catch{}
+}
+
 let mode=['signup','forgot','resend','password'].includes(params.get('mode'))?params.get('mode'):'login',busy=false,sentEmail='',sentMode='',lastSent=0;
 const definitions={
  login:['WELCOME BACK','Come on in.','Log in to pick up where you left off.','Log in',['email','password']],
@@ -42,12 +57,17 @@ async function welcome(){
  if(!account.user){showMode('login');return;}
  if(account.recovery){showMode('password');return;}
  if(!account.profile){showMode('profile');return;}
+ if(isActionDestination(next)) {
+  try{localStorage.removeItem(pendingKey);}catch{}
+  location.replace(next);
+  return;
+ }
  result(`Welcome, ${e(account.profile.display_name)}.`,`You’re logged in. Your films, conversations and achievements are ready.`,
  `<div class="auth-result-actions"><a class="button" href="${e(next)}">${next.startsWith('/community')?'Back to the conversation':'Continue to your chapter'}</a><a class="button button-ghost" href="community.html">Explore the common room</a><a class="text-link" href="login?mode=password" data-auth-mode="password">Set or change password</a><button class="text-link" data-sign-out>Log out</button></div>`);
 }
 async function run(action,values){
- const data=await authRequest(account.db.auth,action,values,location.origin);
- if(action==='forgot'||action==='resend'||action==='signup'&&!data?.session){sent(action,values.email);return;}
+ const data=await authRequest(account.db.auth,action,{...values,next},location.origin);
+ if(action==='forgot'||action==='resend'||action==='signup'&&!data?.session){rememberEmailDestination();sent(action,values.email);return;}
  if(action==='password'){account.recovery=false;try{sessionStorage.removeItem('draconia-recovery');}catch{}notice('Your password has been saved. Next time, log in with your email and password.');}
  await refreshAccount();if(account.error){notice(account.error);showMode('login');return;}await welcome();
 }
@@ -66,9 +86,10 @@ document.addEventListener('click',async ev=>{
  if(ev.target.closest('[data-change-email]')){showMode(sentMode==='signup'?'signup':sentMode);form.elements.email.focus();return;}
  if(ev.target.closest('[data-resend]')){if(Date.now()-lastSent<60000){notice('Please wait a minute before requesting another email. You can also check your spam folder.');return;}setBusy(true);try{await run(sentMode==='signup'?'resend':sentMode,{email:sentEmail});notice('A new email has been requested. Use the most recent link.');}catch(err){notice(authMessage(err));}finally{setBusy(false);}return;}
  if(ev.target.closest('[data-sign-out]')){setBusy(true);try{await signOut();showMode('login');notice('You have been logged out.');}catch(err){notice(authMessage(err));}finally{setBusy(false);}return;}
- if(ev.target.closest('[data-verify]')){setBusy(true);try{const link=account.link;await authRequest(account.db.auth,'verify',link,location.origin);account.link=null;if(link.type==='recovery'){account.recovery=true;}await refreshAccount();if(account.recovery&&account.user)try{sessionStorage.setItem('draconia-recovery',account.user.id);}catch{}notice(link.type==='recovery'?'Email verified. You can now choose your password.':'Your email is confirmed. Welcome to Draconia.');await welcome();}catch(err){account.link=null;showMode('login');notice(authMessage(err));}finally{setBusy(false);}}
+ if(ev.target.closest('[data-verify]')){setBusy(true);try{const link=account.link;await authRequest(account.db.auth,'verify',link,location.origin);account.link=null;if(link.type==='recovery'){account.recovery=true;}await refreshAccount();if(!isActionDestination(next)&&['email','signup'].includes(link.type)&&isActionDestination(account.user?.user_metadata?.signup_destination))next=safeNext(account.user.user_metadata.signup_destination);if(account.recovery&&account.user)try{sessionStorage.setItem('draconia-recovery',account.user.id);}catch{}notice(link.type==='recovery'?'Email verified. You can now choose your password.':'Your email is confirmed. Welcome to Draconia.');await welcome();}catch(err){account.link=null;showMode('login');notice(authMessage(err));}finally{setBusy(false);}}
 });
 await ready;
+if(account.link||account.recovery||params.has('code'))recoverEmailDestination();
 if(!account.db){showMode('login',false);notice('Account services are temporarily unavailable. Please refresh in a moment.');}
 else if(account.link?.error){showMode('login',false);notice(account.link.error);account.link=null;}
 else if(account.link){const recovery=account.link.type==='recovery';result(recovery?'A fresh start.':'Your invitation is here.',recovery?'Confirm this email link to choose a password for your account.':'Confirm your email to step inside Draconia.',`<div class="auth-result-actions"><button class="button" data-verify>${recovery?'Continue to set password':'Confirm email & continue'}</button></div><p>This link works on the device where you open it. Only continue if you requested this email.</p>`,'✧');}

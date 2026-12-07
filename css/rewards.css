@@ -70,3 +70,6 @@ body[data-page="support.html"] .funding-section{position:relative;margin-top:-55
 @media(max-width:1100px) and (min-width:601px){.funding-source{padding:18px 16px;}.funding-source-grid{gap:16px;}.funding-source-heading{gap:8px;}.funding-source-heading h4{font-size:.875rem;}.funding-source-icon{width:24px;}.funding-source-icon svg{width:22px;height:22px;}}
 @media(max-width:700px){.funding-source-grid{grid-template-columns:1fr;gap:20px;}.funding-source{padding:22px;}.funding-source-description{max-width:none;}.funding-source-plus{display:none;}.funding-source-youtube{grid-row:auto;}.funding-source-amount{margin-top:12px;}.funding-source-amount strong{font-size:2.8rem;}.funding-sources-caption{text-align:left;}}
 .admin-youtube{margin-block:24px;}.admin-youtube form{max-width:680px;}.admin-youtube .check-label{display:flex;align-items:flex-start;gap:10px;}.admin-youtube .check-label input{width:auto;margin-top:5px;flex-shrink:0;}
+
+.funding-equation{font-size:clamp(1rem,1.3vw,1.16rem);color:#e3edde;line-height:1.5;margin:0 0 .45rem}
+.funding-target-note{font-size:1rem;color:#c0d7c7;margin:.4rem 0 1.1rem}

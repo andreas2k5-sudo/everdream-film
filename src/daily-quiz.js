@@ -41,11 +41,13 @@ function renderRound(next) {
   showProgress(next.progress);
   if (next.completed) {
     status.textContent = 'Your result for '+next.day+' (UTC) is saved.';
-    roundElement.innerHTML = '<h3>'+next.score+' / 5 correct</h3><ol class="daily-quiz-review">'+next.questions.map(question => {
+    const discoveries=next.progress.daily_new;
+    const gain=Number.isInteger(discoveries)?discoveries+' new question'+(discoveries===1?'':'s')+' · ':'';
+    roundElement.innerHTML = '<h3>'+next.score+' / 5 correct</h3><p class="daily-quiz-gain">'+gain+next.progress.daily_distinct+' / 500 collected</p><ol class="daily-quiz-review">'+next.questions.map(question => {
       const own = escapeHTML(question.options[question.selected]);
       const correct = escapeHTML(question.options[question.correct]);
       return '<li><strong>'+escapeHTML(question.q)+'</strong><p>'+
-        (question.correct === question.selected ? 'Correct · '+own : 'Your answer: '+own+'<br>Correct answer: '+correct)+'</p></li>';
+        (question.correct === question.selected ? 'Correct · '+own : 'Your answer: '+own+'<br>Correct answer: '+correct)+'</p>'+(question.explanation?'<p class="daily-quiz-explanation">'+escapeHTML(question.explanation)+'</p>':'')+'</li>';
     }).join('')+'</ol>';
     return;
   }
@@ -72,14 +74,23 @@ async function load() {
   }
   if (!account.user || !account.profile) {
     status.textContent = 'Your member profile keeps track of which questions you have seen.';
-    const destination = account.user ? 'members.html' : 'login?next=%2Fdaily-quiz';
+    const destination = 'login?next=%2Fdaily-quiz%3Fintent%3Dplay';
     roundElement.innerHTML = '<a class="button" href="'+destination+'">'+(account.user?'Complete your profile':'Log in to play')+'</a>';
     return;
   }
   status.textContent = 'Opening today’s set…';
   try {
     const next = await requestRound();
-    if (version === revision) renderRound(next);
+    if (version === revision) {
+      renderRound(next);
+      if(new URLSearchParams(location.search).get('intent')==='play') {
+        const first=roundElement.querySelector('input') || status;
+        if(first===status)status.tabIndex=-1;
+        first.focus({preventScroll:true});
+        (first.closest('fieldset') || first).scrollIntoView({block:'start'});
+        history.replaceState(null,'',location.pathname);
+      }
+    }
   } catch (error) {
     if (version !== revision) return;
     status.textContent = error.message || 'The daily quiz is temporarily unavailable.';

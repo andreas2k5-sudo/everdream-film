@@ -1,4 +1,4 @@
-import { fundingNumbers, fundingSources, money } from "./funding-model.js";
+import { fundingNumbers, fundingSources, fundingEquation, money, usdLabel } from "./funding-model.js";
 const meters = [...document.querySelectorAll("[data-funding]")];
 let last = null,
   busy = false;
@@ -17,8 +17,11 @@ async function refresh() {
     last = data;
     for (const m of meters) {
       m.querySelector(".funding-goal-title").textContent = data.goal.title;
-      m.querySelector(".funding-raised").textContent = `${estimated ? '≈' : ''}${money(n.raised)}`;
-      m.querySelector(".funding-target").textContent = money(n.target);
+      m.querySelector(".funding-raised").textContent = `${estimated ? '≈' : ''}${usdLabel(n.raised)}`;
+      m.querySelector(".funding-target").textContent = usdLabel(n.target);
+      const equation = m.querySelector(".funding-equation");
+      equation.hidden = !sources;
+      equation.textContent = sources ? fundingEquation(sources) : "";
       m.querySelector(".funding-percent").textContent = `${n.percent}%`;
       const bar = m.querySelector("progress");
       bar.value = n.bar;

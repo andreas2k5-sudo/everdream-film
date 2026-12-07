@@ -1,6 +1,9 @@
 import {account, ready, rpc} from './account.js';
 import {escapeHTML as e} from './ui.js';
-import {prepareImage, loadPostImages, enlargeImage} from './forum-images.js';
+import {loadPostImages, enlargeImage} from './forum-images.js';
+
+import {pictureURL,pictureImage,closesLabel,leaderFeature,folderPanel,arrangeControls} from './gallery-display.js';
+import {setupComposer} from './gallery-composer.js';
 
 const $ = selector => document.querySelector(selector);
 const form = $('#gallery-form');
@@ -11,15 +14,15 @@ const weekLabel = day => format.format(new Date(day+'T00:00:00Z'));
 const message = error => error?.message?.length < 210 ? error.message : 'Something went wrong. Please try again.';
 const params = new URLSearchParams(location.search);
 let week = /^\d{4}-\d{2}-\d{2}$/.test(params.get('week') || '') ? params.get('week') : null;
+const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+let picture=uuid.test(params.get('picture')||'')?params.get('picture'):null;
+let intent=params.get('intent')==='like'?'like':null;
+let returned=false, folderScope='all', folders=[];
 let collage = false;
 let revision = 0;
 let offset = 0;
 let currentWeek;
 let moderator = false;
-let draft;
-let draftVersion = 0;
-let posting = false;
-let preparing = false;
 let viewer;
 let reconcile;
 async function syncEditions() {
@@ -30,7 +33,16 @@ async function syncEditions() {
 }
 const canPost = () => Boolean(account.user && account.profile && !account.recovery);
 const say = text => { $('#gallery-status').textContent = text; };
-const formNote = text => { $('#gallery-form-status').textContent = text; };
+const composer=setupComposer({form,account,rpc,onPublished:async()=>{
+  collage=false;week=null;clearPictureRoute();await load();
+}});
+function clearPictureRoute() {
+  picture=null;intent=null;returned=false;
+  history.replaceState(null,'',location.pathname+(week?'?week='+encodeURIComponent(week):''));
+}
+function folderNote(text) {
+  const box=$('#gallery-folder-status');box.hidden=!text;box.textContent=text;
+}
 
 function authUI() {
   const loggedIn = canPost();
@@ -47,18 +59,22 @@ function card(row) {
   const canLike = open && !row.own && canPost();
   const thread = 'community.html?category=fan-art&amp;thread='+encodeURIComponent(row.id);
   const official = Number.isInteger(row.official_day);
-  const image = official ? '/'+row.path : null;
+  const likeLogin='login.html?next='+encodeURIComponent(pictureURL(row,'like'));
+  const pictureLogin='login.html?next='+encodeURIComponent(pictureURL(row));
+  const linkLabel=account.user?'Complete your profile':'Log in';
   const reaction = canLike
     ? `<button data-action="like" aria-pressed="${row.liked}">${row.liked?'Liked':'Like'} · ${row.likes}</button>`
+    : open && !canPost() ? `<a data-like-login href="${e(likeLogin)}">${linkLabel} to like · ${row.likes}</a>`
     : `<span>${row.likes} ${row.likes===1?'like':'likes'}</span>`;
   const save = canPost()
     ? `<button data-action="save" aria-pressed="${row.saved}">${row.saved?'Saved to collage':'Save to collage'}</button>`
-    : `<a href="${account.user?'members.html':signIn}">${account.user?'Complete your profile':'Sign in'} to participate</a>`;
-  return `<article class="gallery-card" data-topic="${e(row.id)}" id="picture-${e(row.id)}">
+    : `<a href="${e(pictureLogin)}">${linkLabel} to save</a>`;
+  return `<article class="gallery-card" data-topic="${e(row.id)}" id="picture-${e(row.id)}" tabindex="-1">
     <button class="gallery-picture" data-enlarge="${e(row.path)}" ${official?'data-edition':''} aria-label="Enlarge picture by ${e(row.name)}">
-      <img ${official?'src="'+e(image)+'"':'data-forum-image-src="'+e(row.path)+'"'} alt="${e(row.alt || 'Picture by '+row.name)}" width="${Number(row.width)}" height="${Number(row.height)}" loading="lazy"><span ${official?'hidden':''}>Loading image…</span></button>
+      ${pictureImage(row)}</button>
     <div class="gallery-card-body"><p class="gallery-credit">${official?'Daily edition '+row.official_day+' · ':''}By ${e(row.name)}${collage?' · Week of '+weekLabel(row.week):''}</p>${row.title?'<h3>'+e(row.title)+'</h3>':''}<p class="gallery-caption">${e(row.caption)}</p>
     <div class="gallery-actions">${reaction}${save}${official?'':'<a href="'+thread+'">Discussion</a>'}${moderator?'<button data-hide>Hide picture</button>':''}</div>
+    ${collage?arrangeControls(row,folders,folderScope):''}
     ${canPost()?'<details class="gallery-report"><summary>Report picture</summary><form data-report><label>Reason<input name="reason" minlength="5" maxlength="1000" required></label><button>Send report</button></form></details>':''}</div>
   </article>`;
 }
@@ -67,43 +83,66 @@ function showRecap(recap) {
   const result = $('#gallery-result');
   result.hidden = collage;
   if (collage) return;
-  const names = [...new Set(recap.leaders.map(row=>row.name))].join(', ');
-  const leaders = names ? ` ${recap.closed?'Winner':'Leading artist'}${recap.leaders.length>1?'s':''} · ${names} (${recap.leaders[0].likes} ${recap.leaders[0].likes===1?'like':'likes'}${recap.leaders.length>1?' each':''}).` :
-    recap.closed ? ' No winner this week.' : '';
-  result.textContent = `${recap.closed?'Final result':'This week'} · ${recap.entries} ${recap.entries===1?'picture':'pictures'} · ${recap.likes} ${recap.likes===1?'like':'likes'}.${leaders}`;
+  result.innerHTML=leaderFeature(recap);
 }
 
 async function load(append=false) {
   const request = ++revision;
-  $('#gallery-week-label').hidden = collage;
-  $('#gallery-wall-title').textContent = collage ? 'My collage' : 'The weekly exhibition';
-  $('#gallery-period').textContent = collage ? 'Your private collection of saved pictures from every exhibition.' : 'Voting closes every Monday at 00:00 UTC. Tied pictures with at least one like share first place.';
-  for (const button of document.querySelectorAll('[data-collection]')) button.setAttribute('aria-pressed',String((button.dataset.collection==='collage')===collage));
-  $('#gallery-more').hidden = true;
-  if (!append) {
-    grid.replaceChildren();
-    offset = 0;
-    $('#gallery-result').hidden = true;
+  $('#gallery-week-label').hidden=collage;
+  $('#gallery-wall-title').textContent=collage?'My collage':'The weekly exhibition';
+  $('#gallery-period').textContent=collage?'Your private collection of saved pictures from every exhibition.':'Each Monday at 00:00 UTC a new exhibition opens. The pictures with the most likes share first place.';
+  for(const button of document.querySelectorAll('[data-collection]'))button.setAttribute('aria-pressed',String((button.dataset.collection==='collage')===collage));
+  $('#gallery-more').hidden=true;
+  const panel=$('#gallery-folders'),linked=$('#gallery-linked'),hint=$('#gallery-intent');
+  if(!append){
+    grid.replaceChildren();offset=0;linked.replaceChildren();linked.hidden=true;hint.hidden=true;
+    $('#gallery-result').hidden=true;panel.hidden=true;panel.replaceChildren();
   }
-  if (collage && !account.user) {
-    $('#gallery-status').innerHTML = `<a class="text-link" href="${signIn}">Sign in</a> to keep a personal collage.`;
+  if(collage&&!canPost()){
+    $('#gallery-status').innerHTML=`<a class="text-link" href="${account.user?'members.html':signIn}">${account.user?'Complete your profile':'Sign in'}</a> to keep a personal collage.`;
     return;
   }
   say('Loading pictures…');
   try {
     await syncEditions();
-    const data = await rpc('gallery_feed',{p_week:week,p_collage:collage,p_offset:offset});
-    if (request!==revision) return;
-    currentWeek = data.current_week;
-    moderator = data.moderator;
-    $('#gallery-review').hidden = !moderator;
-    $('#gallery-week').innerHTML = [...new Set([data.week,...data.weeks])].sort().reverse().map(w=>`<option value="${e(w)}" ${w===data.week?'selected':''}>${weekLabel(w)}${w===currentWeek?' · this week':''}</option>`).join('');
-    showRecap(data.recap);
+    let target=null;
+    if(picture&&!collage&&!append){
+      target=await rpc('gallery_picture',{p_picture:picture});
+      if(request!==revision)return;
+      if(target)week=target.week;
+    }
+    const data=collage?await rpc('gallery_collection',{p_folder:uuid.test(folderScope)?folderScope:null,p_unfiled:folderScope==='unfiled',p_offset:offset}):
+      await rpc('gallery_feed',{p_week:week,p_collage:false,p_offset:offset});
+    if(request!==revision)return;
+    currentWeek=data.current_week;
+    if(collage){
+      folders=data.folders;panel.innerHTML=folderPanel(data,folderScope);panel.hidden=false;
+      $('#gallery-review').hidden=true;
+    }else{
+      moderator=data.moderator;$('#gallery-review').hidden=!moderator;
+      $('#gallery-week').innerHTML=[...new Set([data.week,...data.weeks])].sort().reverse().map(w=>`<option value="${e(w)}" ${w===data.week?'selected':''}>${weekLabel(w)}${w===currentWeek?' · this week':''}</option>`).join('');
+      if(!append)showRecap(data.recap);
+    }
+    if(!collage&&picture&&data.rows.some(r=>r.id===picture)){linked.replaceChildren();linked.hidden=true;}
+    if(target&&!data.rows.some(r=>r.id===picture)){linked.innerHTML=card(target);linked.hidden=false;}
     grid.insertAdjacentHTML('beforeend',data.rows.map(card).join(''));
-    offset += data.rows.length;
-    $('#gallery-more').hidden = !data.has_more;
-    say(offset ? '' : collage ? 'Your collage is empty. Choose “Save to collage” on a picture you love.' : 'No pictures have been entered for this week.');
-    await loadPostImages(account.db,grid);
+    offset+=data.rows.length;$('#gallery-more').hidden=!data.has_more;
+    say(offset?'':collage?'No saved pictures here yet.':'No pictures have been entered for this week.');
+    if(picture&&!append&&!collage){
+      hint.hidden=false;
+      hint.textContent=!target?'This picture is no longer available.':intent!=='like'?'Selected picture.':
+        target.week!==currentWeek?'Voting has closed for this picture.':target.own?'This is your own picture.':target.liked?'You already liked this picture.':canPost()?'Select Like to vote for this picture.':'Log in to like this picture.';
+      if(target){
+        const selected=document.getElementById('picture-'+picture);
+        selected?.setAttribute('data-returned','');
+        if(!returned){
+          returned=true;
+          const destination=intent==='like'&&selected?.querySelector('[data-action="like"],[data-like-login]')||selected;
+          destination?.focus({preventScroll:true});destination?.scrollIntoView?.({block:'center'});
+        }
+      }
+    }
+    await Promise.all([loadPostImages(account.db,$('#gallery-wall')),loadPostImages(account.db,$('#gallery-result'))]);
   } catch (error) {
     if(request!==revision) return;
     say(account.db ? message(error) : 'The community gallery is temporarily unavailable.');
@@ -113,76 +152,16 @@ async function load(append=false) {
   }
 }
 
-async function dispose(item, published=false) {
-  if (!item) return;
-  URL.revokeObjectURL(item.preview);
-  if (!item.reservation || published) return;
-  try {
-    const {error} = await account.db.storage.from('forum-images').remove([item.reservation.path]);
-    if (!error) await rpc('forum_discard_images',{p_ids:[item.reservation.id]});
-  } catch { /* The storage policy leaves published pictures intact if the response was interrupted. */ }
-}
-
-form.elements.picture.addEventListener('change',async event=>{
-  const version=++draftVersion;
-  const file=event.target.files[0];
-  const old=draft; draft=null;
-  void dispose(old);
-  const preview=$('#gallery-preview');
-  preview.hidden=true; preview.removeAttribute('src');
-  preparing=Boolean(file);
-  if(!file){formNote('');return;}
-  formNote('Preparing your picture…');
-  try {
-    const item=await prepareImage(file);
-    if(version!==draftVersion){await dispose(item);return;}
-    draft=item; preview.src=item.preview; preview.hidden=false; formNote('');
-  } catch(error) {
-    if(version===draftVersion){form.elements.picture.value='';formNote(message(error));}
-  } finally { if(version===draftVersion) preparing=false; }
-});
-
-async function publish(item,caption,alt) {
-  if (!item.reservation) {
-    const data=await rpc('forum_reserve_images',{p_images:[{width:item.width,height:item.height,size:item.blob.size}]});
-    item.reservation=data[0];
-  }
-  const bucket=account.db.storage.from('forum-images');
-  if (!item.uploaded) {
-    const {error}=await bucket.upload(item.reservation.path,item.blob,{contentType:'image/jpeg',cacheControl:'300',upsert:false});
-    if (error && (await bucket.createSignedUrl(item.reservation.path,60)).error) throw error;
-    item.uploaded=true;
-  }
-  return rpc('gallery_publish',{p_image:item.reservation.id,p_caption:caption,p_alt:alt});
-}
-
-form.addEventListener('submit',async event=>{
-  event.preventDefault();
-  if (posting) return;
-  if (preparing || !draft) {formNote(preparing?'Your picture is still being prepared.':'Choose an image first.');return;}
-  const caption=form.elements.caption.value.trim(),alt=form.elements.alt.value.trim();
-  if(caption.length<10){formNote('Write a caption of at least 10 characters.');form.elements.caption.focus();return;}
-  const item=draft;
-  posting=true;
-  for (const field of form.elements) field.disabled=true;
-  formNote('Publishing your picture…');
-  try {
-    await publish(item,caption,alt);
-    if(draft!==item) return;
-    draft=null; await dispose(item,true);
-    form.reset(); $('#gallery-preview').hidden=true; $('#gallery-preview').removeAttribute('src');
-    formNote('Your picture is in this week’s exhibition.'); collage=false; week=null; await load();
-  } catch(error) {formNote(message(error));}
-  finally {posting=false;for(const field of form.elements) field.disabled=false;}
-});
-
-$('#gallery-week').addEventListener('change',event=>{week=event.target.value;void load();});
+$('#gallery-week').addEventListener('change',event=>{week=event.target.value;clearPictureRoute();folderNote('');void load();});
 $('#gallery-more').addEventListener('click',()=>load(true));
-for(const button of document.querySelectorAll('[data-collection]')) button.addEventListener('click',()=>{collage=button.dataset.collection==='collage';void load();});
-grid.addEventListener('click',async event=>{
+for(const button of document.querySelectorAll('[data-collection]')) button.addEventListener('click',()=>{collage=button.dataset.collection==='collage';clearPictureRoute();folderNote('');void load();});
+$('#gallery-wall').addEventListener('click',async event=>{
   const button=event.target.closest('button');
-  if(!button) return;
-  const topic=button.closest('[data-topic]').dataset.topic;
+  const topic=button?.closest('[data-topic]')?.dataset.topic;
+  if(!topic)return;
+  if(button.dataset.arrange || button.dataset.cover) {
+    await organise(button,()=>button.dataset.cover?rpc('gallery_folder_change',{p_action:'cover',p_folder:button.dataset.cover,p_picture:topic}):rpc('gallery_arrange',{p_picture:topic,p_action:button.dataset.arrange}),button.dataset.cover?'Folder cover updated.':'Picture order updated.');return;
+  }
   if(button.hasAttribute('data-enlarge')){
     const dialog=$('#gallery-dialog');
     dialog.querySelector('img').alt=button.querySelector('img').alt;
@@ -205,7 +184,7 @@ grid.addEventListener('click',async event=>{
     await load();
   } catch(error){say(message(error));} finally{button.disabled=false;}
 });
-grid.addEventListener('submit',async event=>{
+$('#gallery-wall').addEventListener('submit',async event=>{
   const report=event.target.closest('[data-report]');if(!report)return;
   event.preventDefault();
   const button=report.querySelector('button');button.disabled=true;
@@ -215,6 +194,45 @@ grid.addEventListener('submit',async event=>{
     report.closest('details').replaceWith(note);
   } catch(error){say(message(error));} finally{button.disabled=false;}
 });
+
+async function organise(control,mutate,notice) {
+  control.disabled=true;
+  const user=account.user?.id;
+  try {await mutate();if(user!==account.user?.id)return;folderNote(notice);await load();}
+  catch(error){if(user===account.user?.id)folderNote(message(error));}
+  finally{control.disabled=false;}
+}
+$('#gallery-wall').addEventListener('change',async event=>{
+  const select=event.target.closest('[data-move-folder]');if(!select)return;
+  await organise(select,()=>rpc('gallery_arrange',{p_picture:select.closest('[data-topic]').dataset.topic,p_action:'move',p_folder:select.value||null}),'Picture moved.');
+});
+$('#gallery-folders').addEventListener('click',async event=>{
+  const tab=event.target.closest('[data-folder]');if(tab){folderScope=tab.dataset.folder;folderNote('');await load();return;}
+  const action=event.target.closest('[data-folder-action]');if(!action)return;
+  const operation=action.dataset.folderAction,id=folderScope;
+  if(operation==='delete'&&!window.confirm('Delete this folder and move its pictures to Unfiled?'))return;
+  await organise(action,async()=>{await rpc('gallery_folder_change',{p_action:operation,p_folder:id});if(operation==='delete')folderScope='unfiled';},operation==='delete'?'Folder removed. Your pictures are in Unfiled.':'Folder order updated.');
+});
+$('#gallery-folders').addEventListener('submit',async event=>{
+  const editor=event.target.closest('[data-folder-form]');if(!editor)return;event.preventDefault();
+  const operation=editor.dataset.folderForm,name=editor.elements.name.value.trim(),owner=account.user?.id;
+  if(!name)return;
+  await organise(editor.querySelector('button'),async()=>{
+    const id=await rpc('gallery_folder_change',{p_action:operation,p_folder:operation==='create'?null:folderScope,p_name:name});
+    if(account.user?.id===owner)folderScope=id;
+  },operation==='create'?'Folder created.':'Folder renamed.');
+});
+$('#gallery-result').addEventListener('click',event=>{
+  const button=event.target.closest('[data-slide]');if(!button)return;
+  const track=$('.gallery-lead-track'),step=track.querySelector('figure').getBoundingClientRect().width+16;
+  track.scrollBy({left:Number(button.dataset.slide)*step,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+});
+let reloadedDeadline='';
+setInterval(()=>{
+  const timer=$('#gallery-result time');if(!timer||$('#gallery-result').hidden)return;
+  const closed=timer.dataset.closed==='true';timer.textContent=closesLabel(timer.dateTime,closed);
+  if(!closed&&Date.parse(timer.dateTime)<=Date.now()&&reloadedDeadline!==timer.dateTime){reloadedDeadline=timer.dateTime;void load();}
+},30000);
 
 async function review() {
   const panel=$('#gallery-review-list');
@@ -235,8 +253,11 @@ function sync() {
   if(account.loading)return;
   const identity=(account.user?.id || '')+'|'+(account.profile?.display_name || '')+'|'+Boolean(account.db);
   if(viewer===identity) return;
-  if(viewer!==undefined && draft){void dispose(draft);draft=null;form.reset();$('#gallery-preview').hidden=true;}
+  if(viewer!==undefined){
+    folders=[];folderScope='all';folderNote('');$('#gallery-review-list').replaceChildren();$('#gallery-review').hidden=true;
+  }
   viewer=identity;
+  composer.setUser(account.user?.id||null);
   authUI();void load();
 }
 document.addEventListener('draconia-account',sync);

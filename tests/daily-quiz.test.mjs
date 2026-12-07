@@ -123,12 +123,13 @@ test('API withholds answers and grades only the authenticated stored draw', asyn
   const fresh = await (await make()).json();
   assert.equal(fresh.completed,false);
   assert.equal(fresh.member_id,undefined);
-  assert(fresh.questions.every(q=>q.correct===undefined && q.options.length===4));
+  assert(fresh.questions.every(q=>q.correct===undefined && q.explanation===undefined && q.options.length===4));
   const answers = fresh.questions.map(q=>q.options.indexOf(bank[q.id-1].options[bank[q.id-1].answer]));
   assert.equal((await make({day:'2026-12-05',answers})).status,409);
   assert.equal((await make({day:stored.day,answers:[0,0]})).status,400);
   const reviewed = await (await make({day:stored.day,answers,score:0,member_id:bob})).json();
   assert.equal(reviewed.score,5);
+  assert.deepEqual(reviewed.questions.map(q=>q.explanation),reviewed.questions.map(q=>bank[q.id-1].explanation));
   assert.deepEqual(reviewed.questions.map(q=>q.correct),answers);
   assert.deepEqual(reviewed.questions.map(q=>q.selected),answers);
   assert.deepEqual(await (await make({day:stored.day,answers:[0,0,0,0,0]})).json(),reviewed);

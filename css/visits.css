@@ -23,3 +23,6 @@ html{scroll-padding-top:206px}
 @media(max-width:600px){.header-visits{padding-inline:14px;gap:8px}.header-visits-note{font-size:.6rem;letter-spacing:.08em}.header-visit-count{font-size:.75rem}}
 @media(max-width:680px){.hero-visit-panel{width:100%;padding:20px 16px;gap:16px;margin:12px 0 26px}.hero-visit-sigil{display:none}.hero-visit-copy{padding-left:16px}.hero-visit-copy strong{font-size:1.4rem}.hero-visit-copy>span{font-size:.875rem}.hero-visit-stat strong{font-size:3.5rem}.hero-visit-stat>span{font-size:.75rem}.hero:has(.hero-visit-panel) .hero-image{background-size:auto 620px}}
 @media(max-width:360px){.site-header .menu-toggle{width:40px;min-width:40px;padding:0;gap:0}.site-header .menu-toggle span{display:none}.header-masthead{gap:7px}.header-account-actions{gap:0}}
+
+.hero .hero-first-visit{flex-wrap:wrap;max-width:52rem}
+@media(max-width:680px){.hero .hero-first-visit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.hero .hero-first-visit .button{width:100%;min-height:44px;padding:.65rem .6rem;line-height:1.35;text-align:center}.hero .hero-first-visit .button:first-child{grid-column:1/-1}}

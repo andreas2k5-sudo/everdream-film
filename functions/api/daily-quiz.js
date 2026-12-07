@@ -28,7 +28,7 @@ function publicRound(round) {
     day: round.day, completed, score: round.score, progress: round.progress,
     questions: round.questions.map((id, i) => {
       const { correct, ...publicItem } = item(id);
-      return completed ? { ...publicItem, correct, selected: round.answers[i] } : publicItem;
+      return completed ? { ...publicItem, correct, selected: round.answers[i], explanation: questions[id - 1].explanation } : publicItem;
     })
   };
 }

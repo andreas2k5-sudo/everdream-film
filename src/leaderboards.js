@@ -1,5 +1,5 @@
 import {account,ready,rpc} from './account.js';
-import {honoursRows,donationHistory} from './leaderboard-ui.js';
+import {honoursRows,donationHistory,rankNeighborhood} from './leaderboard-ui.js';
 import {money} from './funding-model.js';
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
@@ -31,6 +31,7 @@ function showView(){
  $('#honours-login').href=`login?next=${next}`;$('#honours-signup').href=`login?mode=signup&next=${next}`;
 }
 function clearPrivate(){
+ $('#honours-rank-neighborhood').replaceChildren();$('#honours-rank-neighborhood').hidden=true;
  member=null;$('#honours-member').hidden=true;$('#donation-linking').hidden=true;$('#honours-visibility').reset();$('#donation-claim-form').reset();delete $('#donation-claim-form').dataset.requestId;$('#donation-history').replaceChildren();$('#honours-my-summary').textContent='';
  document.querySelectorAll('#honours-member .form-status,#donation-linking .form-status').forEach(el=>el.textContent='');
 }
@@ -48,6 +49,7 @@ async function load(){
   const board=await rpc(donations?'donation_leaderboard':'portal_leaderboard_page',{p_period:period,...(!donations?{p_offset:0}:{})});
   if(ticket!==generation||identity!==account.user?.id)return;
   $('#honours-rows').innerHTML=honoursRows(board.rows,kind);
+  const neighborhood=$('#honours-rank-neighborhood');neighborhood.innerHTML=account.user&&account.profile?rankNeighborhood(board,kind):'';neighborhood.hidden=!neighborhood.innerHTML;
   loadedRows=board.rows.length;$('#honours-more').hidden=donations||!board.has_more;
   $('#honours-stat-1').textContent=donations?money(board.amountMinor):board.total.toLocaleString('en-GB');
   $('#honours-stat-2').textContent=donations?board.total.toLocaleString('en-GB'):`${(board.rows[0]?.points||0).toLocaleString('en-GB')} pts`;
@@ -79,6 +81,8 @@ $('#honours-more').onclick=async()=>{
   const board=await rpc('portal_leaderboard_page',{p_period:period,p_offset:loadedRows});
   if(ticket!==generation||identity!==account.user?.id)return;
   if(board.rows.length)$('#honours-rows').insertAdjacentHTML('beforeend',honoursRows(board.rows,'achievements'));
+  const neighborhood=$('#honours-rank-neighborhood');neighborhood.innerHTML=account.user&&account.profile?rankNeighborhood(board):'';neighborhood.hidden=!neighborhood.innerHTML;
+  $('#honours-stat-3').textContent=board.my_rank?`#${board.my_rank}`:'—';
   loadedRows+=board.rows.length;b.hidden=!board.has_more;
   $('#honours-board-note').textContent=`Showing ${loadedRows} of ${board.total} members. Everyone is included automatically. Payments never add achievement points.`;
   $('#honours-status').textContent=`${loadedRows} members loaded.`;

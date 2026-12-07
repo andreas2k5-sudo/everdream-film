@@ -9,6 +9,16 @@ export function safeNext(value) {
   if (/^\/community/.test(url.pathname)) for (const key of ['thread','category','film']) {
    const v=url.searchParams.get(key); if(v&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)) query.set(key,v);
   }
+  if (/^\/community/.test(url.pathname) && query.has('thread') && url.searchParams.get('intent') === 'reply') query.set('intent','reply');
+  if (/^\/daily-quiz/.test(url.pathname) && url.searchParams.get('intent') === 'play') query.set('intent','play');
+  if (/^\/gallery/.test(url.pathname)) {
+   const picture=url.searchParams.get('picture'), week=url.searchParams.get('week');
+   if (/^\d{4}-\d{2}-\d{2}$/.test(week||'')) query.set('week',week);
+   if (/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(picture||'')) {
+    query.set('picture',picture);
+    if (['like','save'].includes(url.searchParams.get('intent'))) query.set('intent',url.searchParams.get('intent'));
+   }
+  }
   if (/^\/leaderboards/.test(url.pathname)) {
    if (['achievements','donations'].includes(url.searchParams.get('board'))) query.set('board',url.searchParams.get('board'));
    if (['all','month'].includes(url.searchParams.get('period'))) query.set('period',url.searchParams.get('period'));
@@ -17,6 +27,14 @@ export function safeNext(value) {
  } catch { return '/members'; }
 }
 export const loginURL=(next='/members',mode='login')=>`/login?mode=${['login','signup','forgot','resend','password'].includes(mode)?mode:'login'}&next=${encodeURIComponent(safeNext(next))}`;
+
+export function isActionDestination(next) {
+ const url=new URL(safeNext(next),'https://draconia.invalid');
+ const p=url.searchParams;
+ return (/^\/gallery/.test(url.pathname) && p.has('picture')) ||
+   (/^\/community/.test(url.pathname) && p.get('intent')==='reply') ||
+   /^\/daily-quiz/.test(url.pathname);
+}
 
 export function takeAuthLink(location,history) {
  const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search);
@@ -58,12 +76,14 @@ export function authMessage(error) {
  return 'That did not work. Please try again in a moment. If you cannot log in, use “Create or reset password”.';
 }
 export async function authRequest(auth,action,values,origin) {
- const redirectTo=origin+'/login';
+ const destination=safeNext(values.next);
+ const resume=isActionDestination(destination);
+ const redirectTo=origin+'/login'+(resume?'?next='+encodeURIComponent(destination):'');
  let result;
  if(action==='login')result=await auth.signInWithPassword({email:values.email.trim(),password:values.password});
  else if(action==='signup') {
   const problem=passwordProblem(values.password,values.confirm);if(problem)throw new Error(problem);
-  result=await auth.signUp({email:values.email.trim(),password:values.password,options:{emailRedirectTo:redirectTo,data:{display_name:values.name.trim()}}});
+  result=await auth.signUp({email:values.email.trim(),password:values.password,options:{emailRedirectTo:redirectTo,data:{display_name:values.name.trim(),...(resume?{signup_destination:destination}:{})}}});
  } else if(action==='forgot')result=await auth.resetPasswordForEmail(values.email.trim(),{redirectTo});
  else if(action==='resend')result=await auth.resend({type:'signup',email:values.email.trim(),options:{emailRedirectTo:redirectTo}});
  else if(action==='password') {
