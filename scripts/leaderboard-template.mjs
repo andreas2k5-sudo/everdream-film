@@ -3,7 +3,7 @@ import {icon} from './design-templates.mjs';
 
 export const leaderboardPage=()=>['Leaderboards','Explore Draconia achievement rankings and the supporters helping bring the next episode to life.',`
 <section class="honours-hero"><div class="container honours-hero-inner"><div><p class="eyebrow">THE DRACONIA HALL OF HONOURS</p><h1>A story built<br><em>together.</em></h1><p>The curious. The devoted. The ones who make the next chapter possible.</p></div><div class="honours-seal" aria-hidden="true">${achievementArt('founding-member')}<span>THE MARKS WE LEAVE</span></div></div></section>
-<nav class="portal-nav container" aria-label="Community navigation"><a href="members.html">My chapter</a><a href="achievements.html">Achievements</a><a href="leaderboards.html" aria-current="page">Leaderboards</a><a href="community.html">Common room</a><a href="support.html">Support the story</a></nav>
+<nav class="portal-nav container" aria-label="Community navigation"><a href="members.html">My chapter</a><a href="achievements.html">Achievements</a><a href="leaderboards.html" aria-current="page">Leaderboards</a><a href="games.html">Game leaderboards</a><a href="community.html">Common room</a><a href="support.html">Support the story</a></nav>
 <section class="container honours-section" id="rankings">
  <div class="honours-switch" role="group" aria-label="Choose leaderboard">
   <button type="button" data-board="achievements" aria-pressed="true">${icon('discover')}<span><strong>Achievement honours</strong><small>Curiosity, discoveries & daily visits</small></span></button>

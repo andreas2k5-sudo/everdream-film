@@ -3,9 +3,10 @@ export function safeNext(value) {
  try {
   if (!value || /[\\\x00-\x20]/.test(value) || value.startsWith('//')) return '/members';
   const url = new URL(value, 'https://draconia.invalid/');
-  if (url.origin !== 'https://draconia.invalid' || !/^\/(?:members|community|achievements|leaderboards|films|lore|journal|studio|admin|support|gallery|daily-quiz)(?:\.html)?$/.test(url.pathname)) return '/members';
+  if (url.origin !== 'https://draconia.invalid' || !/^\/(?:members|community|achievements|leaderboards|films|lore|journal|studio|admin|support|gallery|daily-quiz|games)(?:\.html)?$/.test(url.pathname)) return '/members';
   // Keep only recognised navigation parameters. Credentials never survive here.
   const query = new URLSearchParams();
+  if (/^\/games/.test(url.pathname) && ['curfew','broom','runes'].includes(url.searchParams.get('game'))) query.set('game',url.searchParams.get('game'));
   if (/^\/community/.test(url.pathname)) for (const key of ['thread','category','film']) {
    const v=url.searchParams.get(key); if(v&&/^[a-zA-Z0-9_-]{1,80}$/.test(v)) query.set(key,v);
   }
@@ -33,7 +34,7 @@ export function isActionDestination(next) {
  const p=url.searchParams;
  return (/^\/gallery/.test(url.pathname) && p.has('picture')) ||
    (/^\/community/.test(url.pathname) && p.get('intent')==='reply') ||
-   /^\/daily-quiz/.test(url.pathname);
+   /^\/(?:daily-quiz|games)/.test(url.pathname);
 }
 
 export function takeAuthLink(location,history) {
