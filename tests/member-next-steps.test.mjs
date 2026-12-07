@@ -13,7 +13,7 @@ test('next steps are the three closest actionable public marks, with precise uni
  const summary={progress,streak:1},catalog=metadata.achievements;
  assert.deepEqual(closestAchievements(catalog,summary).map(a=>a.id),['daily-seven','archivist','curator']);
  const html=nextAchievementCards(catalog,summary);
- assert.match(html,/Finish the daily quiz on 1 more different UTC day/);assert.match(html,/Save 1 more different film/);assert.match(html,/Save 2 more different films/);
+ assert.match(html,/Get a correct daily quiz answer on 1 more UTC day/);assert.match(html,/Save 1 more different film/);assert.match(html,/Save 2 more different films/);
  assert.match(html,/href="daily-quiz.html"/);assert.match(html,/href="films.html"/);
  assert.equal(closestAchievements(catalog,summary).length,3);
  const score=closestAchievements(catalog.filter(a=>a.id==='lorekeeper'),summary)[0];assert.equal(score.remaining,20);assert.match(score.next,/Reach 80%.*20 percentage points/);

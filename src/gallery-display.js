@@ -25,11 +25,11 @@ export function leaderFeature(recap) {
   const number=recap.leaders.length;
   const heading=number>1?(recap.closed?'Joint winners':'Tied for the lead'):number?(recap.closed?'Winning picture':'Leading picture'):(recap.closed?'Exhibition results':'Picture of the week');
   const end=recap.closes_at || (recap.week?new Date(Date.parse(recap.week+'T00:00:00Z')+7*86400000).toISOString():'');
-  return `<div class="gallery-lead-head"><div><h3>${heading}</h3><div class="gallery-total">${recap.entries} ${recap.entries===1?'entry':'entries'} · ${recap.likes} ${recap.likes===1?'like':'likes'}</div></div>
+  return `<div class="gallery-lead-head"><div><h3>${heading}</h3><div class="gallery-total">${recap.entries} ${recap.entries===1?'entry':'entries'} · ${recap.likes} ${recap.likes===1?'vote':'votes'}</div></div>
     ${end?'<time datetime="'+e(end)+'" data-closed="'+Boolean(recap.closed)+'">'+e(closesLabel(end,recap.closed))+'</time>':''}</div>
-    ${number?`<div class="gallery-lead-track" aria-label="Pictures sharing first place">${recap.leaders.map((row,index)=>`<figure class="gallery-lead-slide"><a href="${e(pictureURL({...row,week:row.week||recap.week}))}" aria-label="View picture by ${e(row.name)}">${pictureImage(row,{lazy:index>0})}</a><figcaption><div>${row.title?'<strong>'+e(row.title)+'</strong>':''}<span>By ${e(row.name)}</span></div><b>${row.likes} ${row.likes===1?'like':'likes'}</b></figcaption></figure>`).join('')}</div>
+    ${number?`<div class="gallery-lead-track" aria-label="Pictures sharing first place">${recap.leaders.map((row,index)=>`<figure class="gallery-lead-slide"><a href="${e(pictureURL({...row,week:row.week||recap.week}))}" aria-label="View picture by ${e(row.name)}">${pictureImage(row,{lazy:index>0})}</a><figcaption><div>${row.title?'<strong>'+e(row.title)+'</strong>':''}<span>By ${e(row.name)}</span></div><b>${row.likes} ${row.likes===1?'vote':'votes'}</b></figcaption></figure>`).join('')}</div>
     ${number>1?'<div class="gallery-lead-controls"><button type="button" class="text-link" data-slide="-1">Previous picture</button><button type="button" class="text-link" data-slide="1">Next picture</button></div>':''}`:
-    '<p class="gallery-no-leader">'+(recap.closed?'No picture received a vote this week.':recap.entries?'Voting is open. The first like will put a picture in the lead.':'The wall is open. <a href="#share-picture">Share the first picture this week.</a>')+'</p>'}`;
+    '<p class="gallery-no-leader">'+(recap.closed?'No picture received a vote this week.':recap.entries?'Voting is open. Cast the first vote below.':'No entries to vote on yet. <a href="#share-picture">Share the first picture this week.</a>')+'</p>'}`;
 }
 
 export function folderPanel(data,selected) {

@@ -1,10 +1,11 @@
 import {escapeHTML as escape} from './ui.js';
+import {pictureURL} from './gallery-display.js';
 import {ready, rpc} from './account.js';
 import site from '../data/site.json';
 import {allAchievementLeaders, offsetWeek, weeklyScript} from './weekly-broadcast.js';
 
 const root = document.querySelector('#daily-plates');
-root.innerHTML = `<div class="plate-heading"><h2>The illustrated chronicle</h2><p>One hundred days in Draconia’s world, illustrated by Beyond Hogwarts. Each picture joins its week’s exhibition.</p></div>
+root.innerHTML = `<div class="plate-heading"><h2>The illustrated chronicle</h2><p>An original scene starring Draconia Malfoy every day for 100 days. Each Beyond Hogwarts picture competes alongside member entries that week.</p></div>
 <div id="plate-entries" role="status">Opening the chronicle…</div>
 <details class="weekly-broadcast" id="weekly-roundup"><summary>This week in Draconia</summary>
 <div><p>A ready-to-read YouTube script with the last completed exhibition, every tied winner, and this week’s preliminary leaders.</p>
@@ -15,7 +16,8 @@ root.innerHTML = `<div class="plate-heading"><h2>The illustrated chronicle</h2><
 <p id="broadcast-copy-status" role="status" aria-live="polite"></p></div></details>`;
 
 function edition(plate) {
-  return `<figure class="daily-plate"><img src="${escape(plate.image)}" alt="${escape(plate.alt)}" width="1440" height="960" loading="lazy"><figcaption><small>DAY ${plate.day} OF 100 · ${escape(plate.date)}</small><h3>${escape(plate.title)}</h3><p>${escape(plate.caption)}</p></figcaption></figure>`;
+  const entry=plate.id && plate.week ? `<a class="text-link" href="${escape(pictureURL(plate,plate.closed?'':'like'))}">${plate.closed?'See this entry’s final votes':'Vote on this entry'}</a>` : '';
+  return `<figure class="daily-plate"><img src="${escape(plate.image)}" alt="${escape(plate.alt)}" width="1440" height="960" loading="lazy"><figcaption><small>DAY ${plate.day} OF 100 · ${escape(plate.date)}</small><h3>${escape(plate.title)}</h3><p>${escape(plate.caption)}</p>${entry}</figcaption></figure>`;
 }
 async function loadChronicle() {
   const container = root.querySelector('#plate-entries');

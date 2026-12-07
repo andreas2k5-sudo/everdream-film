@@ -87,3 +87,10 @@
 .gallery-hero .gallery-no-leader{font-size:1rem;margin:0}
 .gallery-hero .gallery-lead-head h3{color:#f8f2de}
 @media(max-width:700px){.gallery-hero-layout{grid-template-columns:minmax(0,1fr)}.gallery-hero h1{max-width:none}.gallery-hero .gallery-lead-slide img{height:clamp(14rem,75vw,23rem)}}
+
+.gallery-vote-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:auto;padding-top:.55rem}
+.gallery-vote{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#d7e8d7;border:1px solid #d7e8d7;border-radius:3px;color:#10271d;padding:.5rem .85rem;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
+.gallery-vote[aria-pressed=true]{background:#244537;color:#e3efdf;border-color:#82a58d}
+.gallery-vote:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gallery-vote-count,.gallery-vote-state{font-size:.92rem;color:#c1d8ce}
+.gallery-card .gallery-actions{margin-top:0}

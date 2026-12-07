@@ -34,9 +34,9 @@ function remainingAction(type,n,target){return ({
  visits:`Visit while signed in on ${count(n,'more different UTC day')}.`,
  gallery:`Publish ${count(n,'more captioned gallery image')}.`,
  collage:`Keep ${count(n,'more gallery picture')} in your personal collage.`,
- daily:`Finish the daily quiz on ${count(n,'more different UTC day')}.`,
+ daily:`Get a correct daily quiz answer on ${count(n,'more UTC day')}.`,
  perfect:'Answer all five questions correctly in one daily quiz.',
- questions:`Answer ${count(n,'more different daily quiz question')}.`
+ questions:`Correctly answer ${count(n,'more different daily quiz question')}.`
  })[type];}
 // Only known, actionable public requirements qualify. Launch windows, purchases,
 // creator choices and other members' votes must not become promised next steps.

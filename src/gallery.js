@@ -62,10 +62,11 @@ function card(row) {
   const likeLogin='login.html?next='+encodeURIComponent(pictureURL(row,'like'));
   const pictureLogin='login.html?next='+encodeURIComponent(pictureURL(row));
   const linkLabel=account.user?'Complete your profile':'Log in';
+  const tally = row.likes+' '+(row.likes===1?'vote':'votes');
   const reaction = canLike
-    ? `<button data-action="like" aria-pressed="${row.liked}">${row.liked?'Liked':'Like'} · ${row.likes}</button>`
-    : open && !canPost() ? `<a data-like-login href="${e(likeLogin)}">${linkLabel} to like · ${row.likes}</a>`
-    : `<span>${row.likes} ${row.likes===1?'like':'likes'}</span>`;
+    ? `<button class="gallery-vote" data-action="like" aria-pressed="${row.liked}">${row.liked?'Remove my vote':'Vote for this picture'}</button>`
+    : open && !canPost() ? `<a class="gallery-vote" data-like-login href="${e(likeLogin)}">${linkLabel} to vote</a>`
+    : `<span class="gallery-vote-state">${open?'Your entry':'Voting closed'}</span>`;
   const save = canPost()
     ? `<button data-action="save" aria-pressed="${row.saved}">${row.saved?'Saved to collage':'Save to collage'}</button>`
     : `<a href="${e(pictureLogin)}">${linkLabel} to save</a>`;
@@ -73,7 +74,7 @@ function card(row) {
     <button class="gallery-picture" data-enlarge="${e(row.path)}" ${official?'data-edition':''} aria-label="Enlarge picture by ${e(row.name)}">
       ${pictureImage(row)}</button>
     <div class="gallery-card-body"><p class="gallery-credit">${official?'Daily edition '+row.official_day+' · ':''}By ${e(row.name)}${collage?' · Week of '+weekLabel(row.week):''}</p>${row.title?'<h3>'+e(row.title)+'</h3>':''}<p class="gallery-caption">${e(row.caption)}</p>
-    <div class="gallery-actions">${reaction}${save}${official?'':'<a href="'+thread+'">Discussion</a>'}${moderator?'<button data-hide>Hide picture</button>':''}</div>
+    <div class="gallery-vote-row">${reaction}<span class="gallery-vote-count">${tally}</span></div><div class="gallery-actions">${save}${official?'':'<a href="'+thread+'">Discussion</a>'}${moderator?'<button data-hide>Hide picture</button>':''}</div>
     ${collage?arrangeControls(row,folders,folderScope):''}
     ${canPost()?'<details class="gallery-report"><summary>Report picture</summary><form data-report><label>Reason<input name="reason" minlength="5" maxlength="1000" required></label><button>Send report</button></form></details>':''}</div>
   </article>`;
@@ -89,8 +90,8 @@ function showRecap(recap) {
 async function load(append=false) {
   const request = ++revision;
   $('#gallery-week-label').hidden=collage;
-  $('#gallery-wall-title').textContent=collage?'My collage':'The weekly exhibition';
-  $('#gallery-period').textContent=collage?'Your private collection of saved pictures from every exhibition.':'Each Monday at 00:00 UTC a new exhibition opens. The pictures with the most likes share first place.';
+  $('#gallery-wall-title').textContent=collage?'My collage':'Vote for picture of the week';
+  $('#gallery-period').textContent=collage?'Your private collection of saved pictures from every exhibition.':(canPost()?'Select':'Sign in and select')+' “Vote for this picture” beneath a favourite. You can vote once on each entry by another artist, and remove your vote while voting is open.';
   for(const button of document.querySelectorAll('[data-collection]'))button.setAttribute('aria-pressed',String((button.dataset.collection==='collage')===collage));
   $('#gallery-more').hidden=true;
   const panel=$('#gallery-folders'),linked=$('#gallery-linked'),hint=$('#gallery-intent');
@@ -121,17 +122,18 @@ async function load(append=false) {
     }else{
       moderator=data.moderator;$('#gallery-review').hidden=!moderator;
       $('#gallery-week').innerHTML=[...new Set([data.week,...data.weeks])].sort().reverse().map(w=>`<option value="${e(w)}" ${w===data.week?'selected':''}>${weekLabel(w)}${w===currentWeek?' · this week':''}</option>`).join('');
+      if(data.week!==currentWeek)$('#gallery-period').textContent='Voting has closed for this week. Choose “This week” to see the entries you can vote on now.';
       if(!append)showRecap(data.recap);
     }
     if(!collage&&picture&&data.rows.some(r=>r.id===picture)){linked.replaceChildren();linked.hidden=true;}
     if(target&&!data.rows.some(r=>r.id===picture)){linked.innerHTML=card(target);linked.hidden=false;}
     grid.insertAdjacentHTML('beforeend',data.rows.map(card).join(''));
     offset+=data.rows.length;$('#gallery-more').hidden=!data.has_more;
-    say(offset?'':collage?'No saved pictures here yet.':'No pictures have been entered for this week.');
+    say(offset?'':collage?'No saved pictures here yet.':data.week===currentWeek?'Voting opens as soon as the first picture is posted this week.':'There were no entries this week.');
     if(picture&&!append&&!collage){
       hint.hidden=false;
       hint.textContent=!target?'This picture is no longer available.':intent!=='like'?'Selected picture.':
-        target.week!==currentWeek?'Voting has closed for this picture.':target.own?'This is your own picture.':target.liked?'You already liked this picture.':canPost()?'Select Like to vote for this picture.':'Log in to like this picture.';
+        target.week!==currentWeek?'Voting has closed for this picture.':target.own?'This is your entry. You can vote for other artists’ pictures.':target.liked?'Your vote is counted.':canPost()?'Choose “Vote for this picture” below.':'Log in to vote for this picture.';
       if(target){
         const selected=document.getElementById('picture-'+picture);
         selected?.setAttribute('data-returned','');
@@ -181,7 +183,15 @@ $('#gallery-wall').addEventListener('click',async event=>{
     } else {
       await rpc('gallery_react',{p_topic:topic,p_action:button.dataset.action,p_active:button.getAttribute('aria-pressed')!=='true'});
     }
+    const voted=button.dataset.action==='like';
+    const added=button.getAttribute('aria-pressed')!=='true';
+    const sameView=revision;
+    if(voted && !collage && offset>24){picture=topic;intent='like';}
     await load();
+    if(voted && revision===sameView+1) {
+      say(added?'Your vote has been counted.':'Your vote has been removed.');
+      document.getElementById('picture-'+topic)?.querySelector('[data-action="like"]')?.focus({preventScroll:true});
+    }
   } catch(error){say(message(error));} finally{button.disabled=false;}
 });
 $('#gallery-wall').addEventListener('submit',async event=>{

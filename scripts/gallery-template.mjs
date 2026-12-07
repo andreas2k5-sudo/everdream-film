@@ -3,13 +3,13 @@ export const galleryPage = () => [
   'Share your Draconia artwork, vote for the picture of the week and curate your own private collage.',
   `<section class="gallery-hero"><div class="container gallery-hero-layout"><div>
     <h1>The picture <em>gallery.</em></h1>
-    <p>A drawing, a costume, a world built by hand. Share your image and the story behind it, then vote for this week’s community favourite.</p>
-    <div class="button-row"><a href="#gallery-wall" class="button">Explore this week</a><a href="#share-picture" class="button button-ghost">Share a picture</a></div>
+    <p>Member artwork and Beyond Hogwarts’ daily Draconia pictures compete together. The entries with the most votes share first place when voting closes on Monday at 00:00 UTC.</p>
+    <div class="button-row"><a href="#gallery-wall" class="button">See this week’s entries</a><a href="#share-picture" class="button button-ghost">Share a picture</a></div>
     </div><section id="gallery-result" class="gallery-result" aria-label="Weekly gallery standings" hidden></section>
   </div></section>
   <div class="gallery-page container" id="gallery-app">
     <section id="gallery-wall" aria-labelledby="gallery-wall-title">
-      <div class="gallery-heading"><div><h2 id="gallery-wall-title">The weekly exhibition</h2><p id="gallery-period">Voting closes every Monday at 00:00 UTC. Tied pictures with at least one like share first place.</p></div>
+      <div class="gallery-heading"><div><h2 id="gallery-wall-title">Vote for picture of the week</h2><p id="gallery-period">Choose a picture below and use its vote button.</p></div>
         <label id="gallery-week-label">Exhibition week<select id="gallery-week"><option value="">This week</option></select></label>
       </div>
       <nav class="gallery-tabs" aria-label="Gallery collections"><button type="button" data-collection="wall" aria-pressed="true">Weekly entries</button><button type="button" data-collection="collage" aria-pressed="false">My collage</button><a href="#daily-plates">Daily collection</a></nav>

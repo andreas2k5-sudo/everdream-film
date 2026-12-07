@@ -11,7 +11,7 @@ let revision = 0;
 function showProgress(progress = {}) {
   byId('daily-quiz-coverage').textContent = progress.daily_distinct ?? '—';
   byId('daily-quiz-progress').value = progress.daily_distinct ?? 0;
-  byId('daily-quiz-finished').textContent = progress.daily_quizzes ?? '—';
+  byId('daily-quiz-finished').textContent = progress.daily_scoring_days ?? '—';
   byId('daily-quiz-perfect').textContent = progress.daily_perfect ?? '—';
 }
 
@@ -42,8 +42,8 @@ function renderRound(next) {
   if (next.completed) {
     status.textContent = 'Your result for '+next.day+' (UTC) is saved.';
     const discoveries=next.progress.daily_new;
-    const gain=Number.isInteger(discoveries)?discoveries+' new question'+(discoveries===1?'':'s')+' · ':'';
-    roundElement.innerHTML = '<h3>'+next.score+' / 5 correct</h3><p class="daily-quiz-gain">'+gain+next.progress.daily_distinct+' / 500 collected</p><ol class="daily-quiz-review">'+next.questions.map(question => {
+    const gain=Number.isInteger(discoveries)?discoveries+' newly mastered · ':'';
+    roundElement.innerHTML = '<h3>'+next.score+' / 5 correct</h3><p class="daily-quiz-gain">'+gain+next.progress.daily_distinct+' / 500 answered correctly</p><ol class="daily-quiz-review">'+next.questions.map(question => {
       const own = escapeHTML(question.options[question.selected]);
       const correct = escapeHTML(question.options[question.correct]);
       return '<li><strong>'+escapeHTML(question.q)+'</strong><p>'+
@@ -73,7 +73,7 @@ async function load() {
     return;
   }
   if (!account.user || !account.profile) {
-    status.textContent = 'Your member profile keeps track of which questions you have seen.';
+    status.textContent = 'Your member profile remembers which questions you have answered correctly.';
     const destination = 'login?next=%2Fdaily-quiz%3Fintent%3Dplay';
     roundElement.innerHTML = '<a class="button" href="'+destination+'">'+(account.user?'Complete your profile':'Log in to play')+'</a>';
     return;

@@ -22,7 +22,7 @@
     "explanation": "Dumbledore leaves baby Harry on the doorstep of number four with a letter for Petunia."
   },
   {
-    "q": "Where does Harry sleep at the start of the first book?",
+    "q": "Where does Harry sleep at the Dursleys' house before his first Hogwarts letter arrives?",
     "options": [
       "In the attic above the garage",
       "In a box room beside the kitchen",
@@ -52,7 +52,7 @@
       "It cracks into a spiderweb pattern"
     ],
     "answer": 0,
-    "explanation": "Dudley and Piers have pushed Harry aside for a closer look. When the barrier vanishes, the snake takes the opportunity to leave the enclosure."
+    "explanation": "Piers calls Dudley over to look at the boa constrictor. When the glass vanishes, the snake slips out of its enclosure."
   },
   {
     "q": "What unusual detail appears on the very first Hogwarts letter addressed to Harry?",
@@ -228,7 +228,7 @@
       "In a carriage drawn by horses"
     ],
     "answer": 2,
-    "explanation": "Hagrid leads the new arrivals down to the shore. Their approach across the water gives them their first view of the castle."
+    "explanation": "Hagrid leads the first-years to the lake. Their boats carry them through a curtain of ivy to an underground harbour beneath the castle."
   },
   {
     "q": "Which object announces each new student's Hogwarts house?",
@@ -308,7 +308,7 @@
     "explanation": "Draco throws the glass ball high into the air. Harry's dive to catch it shows McGonagall exactly what kind of player Gryffindor needs."
   },
   {
-    "q": "Who takes Harry to meet Oliver Wood after seeing that catch?",
+    "q": "Who takes Harry to meet Oliver Wood after watching him catch Neville's Remembrall?",
     "options": [
       "Madam Hooch",
       "Professor Sprout",
@@ -418,7 +418,7 @@
     "explanation": "Her story gives Harry and Ron a reason for being out of bounds. The encounter marks the beginning of their friendship as a trio."
   },
   {
-    "q": "What security measure does Harry encounter when he opens a library book in the Restricted Section at night?",
+    "q": "What happens when Harry opens a book in the library's Restricted Section on Christmas night?",
     "options": [
       "The book bursts into flame",
       "The book screams",
@@ -492,7 +492,7 @@
       "Fang"
     ],
     "answer": 2,
-    "explanation": "The dog is guarding a trapdoor in the forbidden third-floor corridor. The trio first stumble across him while trying to avoid Filch."
+    "explanation": "Harry, Ron, Hermione and Neville stumble into the forbidden third-floor corridor while trying to avoid Filch. Hermione notices the trapdoor under the dog's paws."
   },
   {
     "q": "What makes the three-headed dog guarding the trapdoor fall asleep?",
@@ -572,7 +572,7 @@
     "explanation": "The search party follows drops of silvery blood. Harry eventually sees a hooded figure drinking from the fallen animal."
   },
   {
-    "q": "Which centaur gives Harry a ride to safety during that detention?",
+    "q": "Which centaur gives Harry a ride after he finds a hooded figure drinking unicorn blood?",
     "options": [
       "Bane",
       "Ronan",
@@ -580,10 +580,10 @@
       "Firenze"
     ],
     "answer": 3,
-    "explanation": "Firenze lets Harry climb onto his back. The other centaurs object to his intervention in human affairs."
+    "explanation": "Firenze carries Harry back towards Hagrid. Bane objects to letting a human ride on a centaur's back."
   },
   {
-    "q": "What plant traps the trio immediately after they jump through the guarded trapdoor?",
+    "q": "Which plant does Hermione use fire against to free Harry and Ron beneath the trapdoor?",
     "options": [
       "Bubotuber",
       "Venomous Tentacula",
@@ -591,7 +591,7 @@
       "Mimbulus mimbletonia"
     ],
     "answer": 2,
-    "explanation": "Struggling tightens the plant's coils. Hermione recognises it from Herbology and conjures flames to drive it back."
+    "explanation": "The boys' struggles tighten the plant's coils. Hermione gets clear, recognises it from Herbology and conjures flames to make it loosen its grip."
   },
   {
     "q": "How does Harry identify the correct flying key below the trapdoor?",
@@ -646,7 +646,7 @@
       "On the back of Quirrell's head"
     ],
     "answer": 3,
-    "explanation": "The turban hides Voldemort's face. Removing it allows the weakened Voldemort to speak to Harry directly."
+    "explanation": "Harry hears Voldemort speaking before he sees him. When Quirrell unwraps his turban and turns around, Harry can finally see the face sharing Quirrell's body."
   },
   {
     "q": "What qualification allows Harry to obtain the Stone from the mirror?",
@@ -756,7 +756,7 @@
       "Spinner's End"
     ],
     "answer": 2,
-    "explanation": "The house stands near the village of Ottery St Catchpole. It is the first wizarding family home where Harry spends part of a summer."
+    "explanation": "The Burrow stands near Ottery St Catchpole. It is the house Ron, Fred and George fly Harry to after pulling the bars off his bedroom window at Privet Drive."
   },
   {
     "q": "How do the Weasley children remove garden gnomes at home?",
@@ -778,7 +778,7 @@
       "Quidditch"
     ],
     "answer": 3,
-    "explanation": "The orchard is far enough from the house for the players to fly out of sight of passing Muggles. Harry gets some broom practice during his stay."
+    "explanation": "Trees ring the paddock behind the Burrow, shielding the players from Muggle eyes as they practise on their broomsticks."
   },
   {
     "q": "Which powder takes Harry from a fireplace at the Burrow towards wizarding London?",
@@ -998,7 +998,7 @@
       "One Thousand Magical Herbs and Fungi"
     ],
     "answer": 2,
-    "explanation": "The recipe is in the library's Restricted Section. Hermione gets Lockhart to sign a permission slip without paying much attention to the title."
+    "explanation": "The recipe is in the library's Restricted Section. Lockhart signs Hermione's permission slip, so Madam Pince lets her borrow the book."
   },
   {
     "q": "Where do the friends secretly brew their Polyjuice Potion in their second year?",
@@ -1056,7 +1056,7 @@
     "explanation": "Dobby wants an injury serious enough to send Harry home. Harry has to explain why this kind of rescue is unwelcome."
   },
   {
-    "q": "Which first-year student is often seen trying to photograph Harry during his second year?",
+    "q": "During Harry's second year, which new Gryffindor keeps trying to photograph him?",
     "options": [
       "Dennis Creevey",
       "Justin Finch-Fletchley",
@@ -1130,7 +1130,7 @@
       "She drinks it too soon"
     ],
     "answer": 1,
-    "explanation": "Hermione took the hair from Millicent Bulstrode's robes. Polyjuice is intended for human transformations, so the mistake lands her in the hospital wing."
+    "explanation": "After wrestling with Millicent Bulstrode at the Duelling Club, Hermione finds a hair on her own robes. She assumes it came from Millicent and adds it to her dose."
   },
   {
     "q": "Whose diary does Harry find in a flooded bathroom?",
@@ -1141,7 +1141,7 @@
       "Rubeus Hagrid's"
     ],
     "answer": 1,
-    "explanation": "The old diary looks entirely blank. Its cover identifies its former owner by the initials T. M. and the surname Riddle."
+    "explanation": "The faded year on the cover tells Harry how old the diary is. On the first page he finds the name T. M. Riddle in smudged ink."
   },
   {
     "q": "What happens when Harry writes a question in the diary?",
@@ -1218,7 +1218,7 @@
       "A cockatrice"
     ],
     "answer": 2,
-    "explanation": "The giant serpent kills with a direct gaze. Each petrified victim survived because something came between their eyes and the creature's own."
+    "explanation": "A direct look into its eyes kills a living victim. Colin sees the basilisk through his camera and survives. Nearly Headless Nick looks straight at it, but a ghost cannot die a second time."
   },
   {
     "q": "How does the Chamber's monster move around Hogwarts largely unseen?",
@@ -1339,7 +1339,7 @@
       "The Sorting Hat"
     ],
     "answer": 3,
-    "explanation": "The silver sword appears when Harry reaches into the Hat for help. Its ruby-studded hilt bears the name of Godric Gryffindor."
+    "explanation": "Fawkes brings the Hat into the Chamber. It yields a sword with rubies on the hilt and Godric Gryffindor's name engraved just below it."
   },
   {
     "q": "What destroys the diary's preserved memory of Riddle?",
@@ -1375,12 +1375,12 @@
     "explanation": "Harry tricks Lucius Malfoy into passing a piece of clothing to his house-elf. Receiving clothes from his master releases Dobby from service."
   },
   {
-    "q": "Whose visit to Privet Drive ends with the visitor inflating and floating away?",
+    "q": "Which visitor to Privet Drive inflates and floats up to the ceiling after insulting Harry's parents?",
     "options": [
-      "Marge's neighbour Colonel Fubster's",
-      "Aunt Petunia's",
-      "Aunt Marge's",
-      "Mrs Figg's"
+      "Colonel Fubster",
+      "Aunt Petunia",
+      "Aunt Marge",
+      "Mrs Figg"
     ],
     "answer": 2,
     "explanation": "Harry loses his temper when Marge insults his parents. He leaves Privet Drive convinced that this burst of accidental magic will get him expelled."
@@ -1518,7 +1518,7 @@
     "explanation": "Third-years with signed permission can make weekend trips to the village, which counts Honeydukes and the Three Broomsticks among its attractions."
   },
   {
-    "q": "Why does Harry lack his permission form for the first Hogsmeade visit?",
+    "q": "Why is Harry unable to join the first official Hogsmeade visit of his third year?",
     "options": [
       "His guardian has not signed it",
       "It is destroyed by his owl",
@@ -1614,7 +1614,7 @@
       "It sings in a squeaky voice"
     ],
     "answer": 0,
-    "explanation": "Neville pictures Snape in a dress, a hat and a handbag. The class's laughter helps turn a terrifying sight into something he can handle."
+    "explanation": "Snape appears in a green dress and a hat topped with a vulture, carrying a red handbag. The class bursts out laughing."
   },
   {
     "q": "What does the Boggart turn into when faced by Ron in Lupin's lesson?",
@@ -1694,11 +1694,11 @@
     "explanation": "The hidden passage runs out of the castle and under the village. Harry emerges below the sweetshop without passing the guards at the school gates."
   },
   {
-    "q": "Which Weasley originally took the Marauder's Map from Filch's office together with his twin?",
+    "q": "Which Weasley twin actually snatches the Marauder's Map from Filch's drawer?",
     "options": [
       "Charlie",
       "Bill",
-      "Percy",
+      "George",
       "Fred"
     ],
     "answer": 3,
@@ -1837,7 +1837,7 @@
     "explanation": "The rat turns up inside a milk jug. Finding Scabbers alive undermines Ron's conviction that Crookshanks killed him."
   },
   {
-    "q": "What makes Ron follow a large black dog towards the Whomping Willow?",
+    "q": "How does the large black dog get Ron to the tunnel under the Whomping Willow?",
     "options": [
       "The dog wears his prefect badge",
       "The dog carries away his wand",
@@ -1922,7 +1922,7 @@
       "James Potter"
     ],
     "answer": 2,
-    "explanation": "Lupin's nickname refers to the moon that triggers his transformations. Unlike the other three Marauders, he never chose his animal shape."
+    "explanation": "Lupin becomes a werewolf at the full moon. James, Sirius and Peter learn to become Animagi so they can keep him company during those nights."
   },
   {
     "q": "In which animal form has Peter Pettigrew been living with the Weasleys?",
@@ -1966,7 +1966,7 @@
       "Peter Pettigrew"
     ],
     "answer": 3,
-    "explanation": "The Potters switched from Sirius to Peter as a last-minute ruse. It gave the very person who betrayed them the power to reveal their hiding place."
+    "explanation": "Sirius expects Voldemort to target him and persuades the Potters to name Peter as their Secret Keeper instead. Peter then discloses their hiding place."
   },
   {
     "q": "Why does Harry stop Sirius and Lupin from killing Pettigrew in the Shack?",
@@ -2054,7 +2054,7 @@
       "A signed permission note"
     ],
     "answer": 3,
-    "explanation": "As Harry's godfather, Sirius signs the Hogsmeade permission slip. The tiny owl that delivers it is offered to Ron."
+    "explanation": "Sirius gives Harry written permission to visit Hogsmeade in the letter delivered on the Hogwarts Express. He also offers the little owl to Ron."
   },
   {
     "q": "Who overhears Voldemort and Wormtail in the Riddle House at the start of the fourth book?",
@@ -2128,7 +2128,7 @@
       "Howler",
       "Portkey",
       "Pensieve",
-      "Rememberall"
+      "Remembrall"
     ],
     "answer": 1,
     "explanation": "A Portkey can be an inconspicuous household item. The World Cup organisers use many of them to stagger arrivals at the campsite."
@@ -2145,7 +2145,7 @@
     "explanation": "Krum is still a student at Durmstrang while playing for his national team. Harry sees him compete in person before they meet at Hogwarts."
   },
   {
-    "q": "Which team wins the Quidditch World Cup final in Harry's fourth summer?",
+    "q": "Which team wins the Quidditch World Cup final that Harry attends before his fourth year?",
     "options": [
       "Bulgaria",
       "Ireland",
@@ -2527,7 +2527,7 @@
       "The Silver Snitches"
     ],
     "answer": 0,
-    "explanation": "The band's arrival helps turn the formal dance into a lively party. The champions and their partners start the evening on the dance floor."
+    "explanation": "After dinner, the Weird Sisters take the stage in the Great Hall. The four Triwizard champions and their partners open the dancing."
   },
   {
     "q": "Who gives Harry gillyweed shortly before the second task in the book?",
@@ -2571,7 +2571,7 @@
       "Ron Weasley"
     ],
     "answer": 2,
-    "explanation": "Hermione waits underwater as Krum's hostage. He needs to free her bonds without hurting her with the teeth from his partial transformation."
+    "explanation": "Hermione is in an enchanted sleep with the other hostages. Krum's shark teeth make it difficult to cut her bonds safely, so Harry offers him a sharp stone."
   },
   {
     "q": "Which extra hostage does Harry bring back from the lake along with Ron?",
@@ -2692,7 +2692,7 @@
       "Both wands turn into snakes"
     ],
     "answer": 1,
-    "explanation": "The shared source of the wand cores triggers Priori Incantatem. Figures from spells Voldemort cast emerge in reverse order."
+    "explanation": "The wands carry feathers from the same phoenix. Priori Incantatem makes Voldemort's wand replay its recent spells in reverse order, including the curse Wormtail cast on Cedric."
   },
   {
     "q": "What does Cedric's echo ask Harry to do?",
@@ -2805,7 +2805,7 @@
     "explanation": "The house is concealed by the Fidelius Charm. Harry can see it after reading a note from the Secret Keeper."
   },
   {
-    "q": "Which family previously owned the house used as the Order's London headquarters?",
+    "q": "Number Twelve, Grimmauld Place is the ancestral home of which family?",
     "options": [
       "The Blacks",
       "The Boneses",
@@ -2893,7 +2893,7 @@
     "explanation": "After Arthur dials the visitor code, the whole telephone box descends underground to the Ministry."
   },
   {
-    "q": "Who chairs Harry's hearing in Order of the Phoenix?",
+    "q": "Which Minister for Magic questions Harry at his disciplinary hearing in Order of the Phoenix?",
     "options": [
       "Alastor Moody",
       "Arthur Weasley",
@@ -2978,7 +2978,7 @@
       "Hippogriffs"
     ],
     "answer": 1,
-    "explanation": "Luna can see the skeletal, winged horses too. Her recognition reassures Harry when his friends see only empty shafts."
+    "explanation": "Ron sees nothing between the shafts. Luna tells Harry she has seen the winged horses pulling the carriages since her first day at Hogwarts."
   },
   {
     "q": "What colour clothing is Dolores Umbridge particularly fond of wearing?",
@@ -3157,7 +3157,7 @@
     "explanation": "Hermione's otter is one of the fully formed animals that appear while the group practises in the Room of Requirement."
   },
   {
-    "q": "What form does Luna's Patronus take during DA practice?",
+    "q": "What shape does Luna Lovegood's Patronus take at the Battle of Hogwarts?",
     "options": [
       "A hind",
       "A heron",
@@ -3165,7 +3165,7 @@
       "A hare"
     ],
     "answer": 3,
-    "explanation": "Luna's silver hare joins the other animals as the students manage to give their Patronuses distinct shapes."
+    "explanation": "When Dementors close in, Luna casts a hare, Ernie a boar and Seamus a fox. Luna encourages Harry until he can cast his own Patronus."
   },
   {
     "q": "Who kisses Harry after a DA meeting shortly before Christmas?",
@@ -3300,7 +3300,7 @@
     "explanation": "Snape removes certain memories before their sessions. When he is called away, Harry looks into the basin without permission."
   },
   {
-    "q": "In the memory Harry sees in Snape's Pensieve, which student comes to Snape's defence?",
+    "q": "In the school memory Harry sees in the Pensieve, which student comes to Snape's defence?",
     "options": [
       "Narcissa Black",
       "Mary Cattermole",
@@ -3363,7 +3363,7 @@
       "Firenze"
     ],
     "answer": 3,
-    "explanation": "Firenze accepts Dumbledore's offer after Umbridge sacks Trelawney. The other centaurs regard his decision to teach humans as a betrayal."
+    "explanation": "When Umbridge dismisses Trelawney, Dumbledore introduces Firenze as the new Divination teacher. His herd regards teaching humans as a betrayal."
   },
   {
     "q": "Why is a ground-floor classroom prepared for Firenze?",
@@ -3410,7 +3410,7 @@
     "explanation": "Luna gets her father, the editor, to publish the interview when the Daily Prophet is treating Harry's account as a lie."
   },
   {
-    "q": "Where does Harry take Cho for tea on Valentine's Day?",
+    "q": "Which tea shop does Cho suggest for her Valentine's Day date with Harry?",
     "options": [
       "The Leaky Cauldron",
       "The Hog's Head",
@@ -3451,7 +3451,7 @@
       "A permanently squeaking voice"
     ],
     "answer": 0,
-    "explanation": "Hermione jinxed the parchment when everyone signed. Breaking the agreement leaves the letters SNEAK across Marietta's face."
+    "explanation": "Hermione has jinxed the DA membership list. When Marietta betrays the group, spots spell SNEAK across her face."
   },
   {
     "q": "Who claims to have organised the Defence group to protect Harry when it is discovered?",
@@ -3564,7 +3564,7 @@
     "explanation": "Harry falls asleep during the written paper. He wakes convinced that Sirius needs rescuing at the Ministry."
   },
   {
-    "q": "What creatures carry Harry and his friends to London at the end of their fifth year?",
+    "q": "What creatures carry Harry and his friends to London at the end of Harry's fifth year?",
     "options": [
       "Griffins",
       "Unicorns",
@@ -3781,7 +3781,7 @@
       "Wilhelmina Grubbly-Plank"
     ],
     "answer": 0,
-    "explanation": "Slughorn has been moving between borrowed Muggle homes. Dumbledore hopes meeting Harry will help tempt him back to teaching."
+    "explanation": "The Muggle owners of Slughorn's temporary home in Budleigh Babberton are away on holiday. Dumbledore hopes meeting Harry will tempt Slughorn back to teaching."
   },
   {
     "q": "What piece of furniture does Slughorn disguise himself as when Dumbledore and Harry arrive?",
@@ -3828,7 +3828,7 @@
     "explanation": "Harry's new badge gives him access to the prefects' bathroom. This time he can use it without borrowing the password from a friend."
   },
   {
-    "q": "Which relative is Fleur Delacour engaged to when Harry arrives at the Burrow in Half-Blood Prince?",
+    "q": "Which of Ron's brothers is engaged to Fleur Delacour when Harry arrives at the Burrow in Half-Blood Prince?",
     "options": [
       "Fred Weasley",
       "Percy Weasley",
@@ -3869,10 +3869,10 @@
       "Orange"
     ],
     "answer": 2,
-    "explanation": "Ginny calls her little purple pet Arnold and takes him on the Hogwarts Express, where he rides on her shoulder."
+    "explanation": "Ginny brings the purple Pygmy Puff to Hogwarts. Arnold rides on her shoulder in the Gryffindor common room, where he catches Crookshanks's eye."
   },
   {
-    "q": "Which shop does Draco secretly enter while Harry follows him in Diagon Alley?",
+    "q": "Which shop does Draco enter when Harry, Ron and Hermione follow him into Knockturn Alley?",
     "options": [
       "Flourish and Blotts",
       "Quality Quidditch Supplies",
@@ -4595,7 +4595,7 @@
       "R.A.B."
     ],
     "answer": 3,
-    "explanation": "The note says its writer has taken the real Horcrux. Harry later recognises the initials on a bedroom door at Grimmauld Place."
+    "explanation": "The note says its writer has taken the real Horcrux. Harry later connects the initials to the full name on Regulus Arcturus Black's bedroom door at Grimmauld Place."
   },
   {
     "q": "Which Hogwarts teacher is held captive at Malfoy Manor at the beginning of Deathly Hallows?",
@@ -4848,7 +4848,7 @@
       "Hokey"
     ],
     "answer": 2,
-    "explanation": "Regulus has Kreacher exchange the lockets and return home with the genuine one, leaving Regulus behind on the island."
+    "explanation": "Regulus drinks the potion and orders Kreacher to exchange the lockets. The Inferi drag Regulus beneath the lake, while Kreacher returns home with the genuine locket as his master instructed."
   },
   {
     "q": "How does Kreacher escape from the cave the first time, when Voldemort abandons him there?",
@@ -5178,7 +5178,7 @@
       "Lee Jordan"
     ],
     "answer": 0,
-    "explanation": "The alias pairs Remus with Romulus, his twin's name in Roman legend. On air, Lupin appeals for people to protect their Muggle neighbours."
+    "explanation": "The alias refers to Romulus, the twin of Remus in Roman legend. Lupin presents the 'Pals of Potter' segment, while Kingsley, using the name Royal, discusses the danger facing Muggles."
   },
   {
     "q": "What does Hermione use to disguise Harry's appearance when Snatchers approach?",
@@ -5310,7 +5310,7 @@
       "Ariana"
     ],
     "answer": 0,
-    "explanation": "Aberforth has been watching Harry through a fragment of Sirius's two-way mirror. At the pub Harry finally recognises the blue eye he has seen."
+    "explanation": "Aberforth owns the other mirror in the pair, which he bought from Mundungus. At the pub, Harry recognises the blue eye he has seen through the fragment of his own mirror."
   },
   {
     "q": "Whose portrait conceals a passage from the Hog's Head to Hogwarts?",
@@ -5398,7 +5398,7 @@
       "The Killing Curse"
     ],
     "answer": 2,
-    "explanation": "The enchanted fire consumes the diadem in the room where generations of students hid their belongings. Hermione identifies it as capable of destroying Horcruxes."
+    "explanation": "Crabbe's cursed fire damages the diadem before Harry carries it out of the room. It then breaks apart in Harry's hands, and Hermione identifies Fiendfyre as capable of destroying Horcruxes."
   },
   {
     "q": "Who casts the Fiendfyre in the Room of Requirement in the seventh book?",
@@ -5475,7 +5475,7 @@
       "She has forgotten what Harry looks like"
     ],
     "answer": 0,
-    "explanation": "While pretending to check Harry's body, Narcissa asks whether Draco is alive. Harry's whispered answer gives her a reason to protect him."
+    "explanation": "While checking Harry's body, Narcissa discovers he is alive and quietly asks whether Draco is alive and in the castle. Harry's answer prompts her to lie to Voldemort so she can return to find her son."
   },
   {
     "q": "Who kills Nagini during the Battle of Hogwarts?",
