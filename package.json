@@ -1,0 +1,19 @@
+{
+  "name": "draconia-everdream-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fortawesome/free-brands-svg-icons": "7.1.0",
+    "@supabase/supabase-js": "2.89.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "esbuild": "0.27.2",
+    "jsdom": "31.0.1"
+  }
+}

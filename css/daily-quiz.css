@@ -1,0 +1,33 @@
+.daily-quiz-hero {
+  padding: clamp(14rem, 19vw, 18rem) 0 3rem;
+  background: linear-gradient(90deg, #081912f5 15%, #081912ce 55%, #08191288), url("../assets/draconia/common-room.webp") center 48% / cover;
+  border-bottom: 1px solid var(--line);
+}
+.daily-quiz-hero h1 { margin: .2em 0; font-size: clamp(3rem, 7vw, 6rem); }
+.daily-quiz-hero p:not(.eyebrow) { max-width: 39rem; color: #d3ded5; line-height: 1.7; }
+.daily-quiz-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, .42fr); align-items: start; gap: clamp(1.5rem, 5vw, 4rem); padding-block: 3rem 5rem; }
+.daily-quiz-game, .daily-quiz-record { padding: clamp(1.1rem, 3vw, 2.4rem); border: 1px solid var(--line); background: #10251c; }
+.daily-quiz-game h2, .daily-quiz-record h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); margin: 0 0 .6em; }
+.daily-quiz-record strong { font: 500 2.8rem var(--serif); color: #e4eee0; }
+.daily-quiz-record p { line-height: 1.6; }
+.daily-quiz-record progress { width: 100%; accent-color: #9ac59c; }
+.daily-quiz-record dl > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-block: .7rem; }
+.daily-quiz-record dd { margin: 0; font-weight: bold; }
+.daily-quiz-question { margin: 1.5rem 0; padding: 1rem 0; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.daily-quiz-question legend { padding: 0; font: 500 1.45rem/1.35 var(--serif); color: #edf2e8; }
+.daily-quiz-question legend span { margin-right: .4em; color: #a4c7a6; }
+.daily-quiz-options { display: grid; gap: .55rem; }
+.daily-quiz-options label { display: flex; align-items: center; gap: .75rem; min-height: 46px; padding: .65rem .85rem; border: 1px solid #6f957744; background: #081b13; cursor: pointer; }
+.daily-quiz-options label:has(input:checked) { border-color: #b6d2b0; background: #294834; }
+.daily-quiz-options input { width: 1.1rem; height: 1.1rem; flex-shrink: 0; accent-color: #b6d2b0; }
+.daily-quiz-review { padding-left: 1.65rem; }
+.daily-quiz-review li { padding: 1rem .25rem; border-bottom: 1px solid var(--line); }
+.daily-quiz-review p { font-size: .95rem; line-height: 1.6; margin: .35rem 0 0; color: #bdcfc0; }
+@media(max-width: 780px) {
+  .daily-quiz-layout { grid-template-columns: 1fr; }
+  .daily-quiz-hero { padding-block: 12rem 2rem; }
+}
+
+.daily-quiz-gain{color:#d5e6bf;font-weight:600}.daily-quiz-review .daily-quiz-explanation{border-left:2px solid #718a72;padding-left:.8rem;margin-top:.7rem}
+
+.daily-quiz-question,#daily-quiz-status{scroll-margin-top:15rem}@media(max-width:780px){.daily-quiz-question,#daily-quiz-status{scroll-margin-top:10rem}}
