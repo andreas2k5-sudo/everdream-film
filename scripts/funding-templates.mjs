@@ -32,7 +32,7 @@ export const fundingSection = () => `
           <article class="funding-source funding-source-youtube">
             <div class="funding-source-heading"><span class="funding-source-icon">${brandLogo('youtube')}</span><h4>YouTube memberships</h4></div>
             <p class="funding-source-amount"><strong class="funding-youtube-amount">$0</strong><span>earned</span></p>
-            <p class="funding-source-description">Membership income added to this episode.</p>
+            <p class="funding-source-description">4 YouTube members helping fund this episode.</p>
             <span class="funding-estimate-label" hidden>Estimated income</span>
           </article>
         </div>
